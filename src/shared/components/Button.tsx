@@ -35,7 +35,7 @@ export const Button: React.FC<ButtonProps> = ({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={isPrimary ? theme.colors.background : theme.colors.primary} />
+        <ActivityIndicator color={isPrimary ? theme.colors.onPrimary : theme.colors.primary} />
       ) : (
         <Text style={[styles.label, !isPrimary && styles.secondaryLabel]}>{title}</Text>
       )}
@@ -53,11 +53,11 @@ const styles = StyleSheet.create({
   },
   primary: { backgroundColor: theme.colors.primary },
   secondary: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
+    backgroundColor: theme.colors.transparent,
+    borderWidth: 1.5,
     borderColor: theme.colors.primary,
   },
   dimmed: { opacity: 0.6 },
-  label: { ...theme.typography.body, fontWeight: '600', color: theme.colors.background },
+  label: { ...theme.typography.body, fontWeight: '600', color: theme.colors.onPrimary },
   secondaryLabel: { color: theme.colors.primary },
 });
