@@ -3,7 +3,11 @@ import { ActivityIndicator, FlatList, StyleSheet, Text } from 'react-native';
 
 import { useAppSelector } from '../../../app/hooks';
 import type { MainTabScreenProps } from '../../../navigation/types';
+import { getErrorMessage } from '../../../shared/utils/getErrorMessage';
 import { DEFAULT_QUERY } from '../../../shared/constants/config';
+import { Button } from '../../../shared/components/Button';
+import { EmptyState } from '../../../shared/components/EmptyState';
+import { ErrorView } from '../../../shared/components/ErrorView';
 import { LoadingView } from '../../../shared/components/LoadingView';
 import { Screen } from '../../../shared/components/Screen';
 import { useDebounce } from '../../../shared/hooks/useDebounce';
@@ -26,7 +30,7 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
   const page = pageState.query === query ? pageState.page : 1;
   const setPage = (next: number) => setPageState({ query, page: next });
 
-  const { data, isLoading, isFetching, refetch } = useSearchBooksQuery({ q: query, page });
+  const { data, error, isError, isLoading, isFetching, refetch } = useSearchBooksQuery({ q: query, page });
   const hasMore = data ? data.books.length < data.numFound : false;
 
   // Guard: only ask for the next page when nothing is loading and there is more to load.
@@ -63,6 +67,9 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
 
       {isLoading ? (
         <LoadingView />
+      ) : isError && !data ? (
+        // The first page failed: nothing to show, so offer a retry.
+        <ErrorView message={getErrorMessage(error, 'Could not load books')} onRetry={refetch} />
       ) : (
         <FlatList
           data={data?.books ?? []}
@@ -72,10 +79,20 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
           onEndReachedThreshold={0.5}
           refreshing={isRefreshing}
           onRefresh={refresh}
-          // "Loading more" spinner, shown only while fetching a page after the first.
+          ListEmptyComponent={
+            <EmptyState
+              title="No books found"
+              message="Try a different title or author."
+              icon="search"
+            />
+          }
           ListFooterComponent={
             isFetching && page > 1 ? (
+              // "Loading more" spinner, shown only while fetching a page after the first.
               <ActivityIndicator style={styles.footer} color={theme.colors.primary} />
+            ) : isError ? (
+              // A later page failed: keep the books already loaded and let the user retry.
+              <Button title="Couldn't load more. Tap to retry" variant="secondary" onPress={refetch} />
             ) : null
           }
           keyboardShouldPersistTaps="handled"
