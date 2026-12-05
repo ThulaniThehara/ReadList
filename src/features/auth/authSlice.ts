@@ -1,6 +1,14 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
+import { getErrorMessage } from '../../shared/utils/getErrorMessage';
 import { authApi } from './api/authApi';
+import {
+  findLocalAccount,
+  findLocalAccountById,
+  parseLocalTokenId,
+  toLocalToken,
+} from './localAccounts';
+import type { LoginFormValues } from './schemas';
 import { clearToken, getToken, saveToken } from './secureTokenStorage';
 import type { AuthStatus, AuthUser } from './types';
 
@@ -46,6 +54,34 @@ export const startSession = createAsyncThunk<void, { user: AuthUser; token: stri
   },
 );
 
+// Sign in with an account registered in the app first, otherwise with DummyJSON.
+export const signIn = createAsyncThunk<void, LoginFormValues, { rejectValue: string }>(
+  'auth/signIn',
+  async (values, { dispatch, rejectWithValue }) => {
+    try {
+      const local = await findLocalAccount(values.username, values.password);
+      if (local) {
+        const { id, username, firstName, lastName } = local;
+        await dispatch(
+          startSession({ user: { id, username, firstName, lastName }, token: toLocalToken(id) }),
+        ).unwrap();
+        return;
+      }
+      const { accessToken, id, username, firstName, lastName, email, image } = await dispatch(
+        authApi.endpoints.login.initiate(values),
+      ).unwrap();
+      await dispatch(
+        startSession({
+          user: { id, username, firstName, lastName, email, image },
+          token: accessToken,
+        }),
+      ).unwrap();
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error, 'Login failed'));
+    }
+  },
+);
+
 // Logout clears the secure token and the Redux session.
 export const endSession = createAsyncThunk<void, void>(
   'auth/endSession',
@@ -62,6 +98,18 @@ export const restoreSession = createAsyncThunk<void, void>(
     const token = await getToken();
     if (!token) {
       dispatch(logout());
+      return;
+    }
+    const localId = parseLocalTokenId(token);
+    if (localId !== null) {
+      const account = await findLocalAccountById(localId);
+      if (!account) {
+        await clearToken();
+        dispatch(logout());
+        return;
+      }
+      const { id, username, firstName, lastName } = account;
+      dispatch(setCredentials({ user: { id, username, firstName, lastName }, token }));
       return;
     }
     const request = dispatch(authApi.endpoints.getMe.initiate(token));
