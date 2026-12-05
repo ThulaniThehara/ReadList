@@ -29,7 +29,9 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   // On success the token is saved and Redux flips the root navigator to Main.
   const onSubmit = async (values: LoginFormValues) => {
     try {
-      const { accessToken, refreshToken: _refresh, ...user } = await login(values).unwrap();
+      const { accessToken, id, username, firstName, lastName, email, image } =
+        await login(values).unwrap();
+      const user = { id, username, firstName, lastName, email, image };
       await dispatch(startSession({ user, token: accessToken })).unwrap();
     } catch {
       // The error is shown from the mutation state below.
@@ -56,7 +58,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
         secureTextEntry
         autoCapitalize="none"
         returnKeyType="done"
-        onSubmitEditing={handleSubmit(onSubmit)}
+        onSubmitEditing={() => void handleSubmit(onSubmit)()}
       />
 
       {error ? <Text style={styles.apiError}>{getErrorMessage(error, 'Login failed')}</Text> : null}
