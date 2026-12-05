@@ -1,6 +1,23 @@
 import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
-// Home Screen: Book discovery with Infinite Scroll, pull-to-refresh, loading indicators
+import { theme } from '../../../theme/theme';
+
+// Placeholder screen: replaced by the real HomeScreen UI in a later phase.
 export const HomeScreen: React.FC = () => {
-  return null;
+  return (
+    <View style={styles.container}>
+      <Text style={styles.text}>Home</Text>
+    </View>
+  );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.background,
+  },
+  text: { ...theme.typography.title, color: theme.colors.text },
+});
