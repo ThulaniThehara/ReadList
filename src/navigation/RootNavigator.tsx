@@ -8,6 +8,7 @@ import { BookDetailsScreen } from '../features/books/screens/BookDetailsScreen';
 import { LoadingView } from '../shared/components/LoadingView';
 import { AuthNavigator } from './AuthNavigator';
 import { MainTabs } from './MainTabs';
+import { theme } from '../theme/theme';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -28,7 +29,15 @@ export const RootNavigator: React.FC = () => {
 
   return (
     <NavigationContainer>
-      <Stack.Navigator>
+      <Stack.Navigator
+        screenOptions={{
+          headerTintColor: theme.colors.primary,
+          headerTitleStyle: { color: theme.colors.text },
+          headerStyle: { backgroundColor: theme.colors.background },
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: theme.colors.background },
+        }}
+      >
         {token ? (
           <>
             <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
