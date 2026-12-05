@@ -1,18 +1,30 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import React from 'react';
+import React, { useEffect } from 'react';
 
-import { useAppSelector } from '../app/hooks';
+import { useAppDispatch, useAppSelector } from '../app/hooks';
+import { restoreSession } from '../features/auth/authSlice';
 import { BookDetailsScreen } from '../features/books/screens/BookDetailsScreen';
+import { LoadingView } from '../shared/components/LoadingView';
 import { AuthNavigator } from './AuthNavigator';
 import { MainTabs } from './MainTabs';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-// Switches between the auth flow and the main app depending on whether a token exists.
+// Restores the saved session on launch, then switches between the auth flow and the main app.
 export const RootNavigator: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const status = useAppSelector((state) => state.auth.status);
   const token = useAppSelector((state) => state.auth.token);
+
+  useEffect(() => {
+    void dispatch(restoreSession());
+  }, [dispatch]);
+
+  if (status === 'loading') {
+    return <LoadingView message="Loading..." />;
+  }
 
   return (
     <NavigationContainer>
