@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FAVOURITES_KEY, loadFavourites, saveFavourites } from '../favouritesStorage';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
 const items = { '/works/OL1W': { id: '/works/OL1W', title: 'Dune', authors: ['Frank Herbert'] } };
