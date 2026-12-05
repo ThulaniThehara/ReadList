@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -8,10 +8,8 @@ import { useAppDispatch } from '../../../app/hooks';
 import type { AuthStackParamList } from '../../../navigation/types';
 import { Button } from '../../../shared/components/Button';
 import { Screen } from '../../../shared/components/Screen';
-import { getErrorMessage } from '../../../shared/utils/getErrorMessage';
 import { theme } from '../../../theme/theme';
-import { useLoginMutation } from '../api/authApi';
-import { startSession } from '../authSlice';
+import { signIn } from '../authSlice';
 import { FormInput } from '../components/FormInput';
 import { loginSchema, type LoginFormValues } from '../schemas';
 
@@ -19,7 +17,8 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
 export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const dispatch = useAppDispatch();
-  const [login, { isLoading, error }] = useLoginMutation();
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const { control, handleSubmit } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -28,13 +27,13 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
 
   // On success the token is saved and Redux flips the root navigator to Main.
   const onSubmit = async (values: LoginFormValues) => {
+    setIsLoading(true);
+    setError(null);
     try {
-      const { accessToken, id, username, firstName, lastName, email, image } =
-        await login(values).unwrap();
-      const user = { id, username, firstName, lastName, email, image };
-      await dispatch(startSession({ user, token: accessToken })).unwrap();
-    } catch {
-      // The error is shown from the mutation state below.
+      await dispatch(signIn(values)).unwrap();
+    } catch (message) {
+      setError(typeof message === 'string' ? message : 'Login failed');
+      setIsLoading(false);
     }
   };
 
@@ -61,7 +60,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
         onSubmitEditing={() => void handleSubmit(onSubmit)()}
       />
 
-      {error ? <Text style={styles.apiError}>{getErrorMessage(error, 'Login failed')}</Text> : null}
+      {error ? <Text style={styles.apiError}>{error}</Text> : null}
 
       <Button title="Sign in" onPress={handleSubmit(onSubmit)} loading={isLoading} />
       <View style={styles.spacer} />
