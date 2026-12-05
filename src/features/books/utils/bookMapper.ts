@@ -30,7 +30,7 @@ export const mapWorkToDetails = (work: RawWork, authors: string[]): BookDetails 
 
 // Open Library dates vary ("1965", "September 1996", "1996-09-01"), so just find the 4-digit year.
 const extractYear = (date: string | undefined): number | undefined => {
-  const match = date?.match(/(\d{4})/);
+  const match = date?.match(/\b(\d{4})\b/);
   return match ? Number(match[1]) : undefined;
 };
 
