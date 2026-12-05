@@ -1,29 +1,26 @@
-import { mergeBooks } from '../utils/mergeBooks';
-import { Book } from '../types';
+import type { BookSummary } from '../types';
+import { mergeUniqueBooks } from '../utils/mergeBooks';
 
-describe('mergeBooks deduplication logic', () => {
-  it('combines two lists without creating duplicate entries', () => {
-    const existing: Book[] = [
-      { key: '/works/OL1W', title: 'Book One' },
-      { key: '/works/OL2W', title: 'Book Two' },
-    ];
-    const incoming: Book[] = [
-      { key: '/works/OL2W', title: 'Book Two Duplicate' },
-      { key: '/works/OL3W', title: 'Book Three' },
-    ];
+const book = (id: string, title = id): BookSummary => ({ id, title, authors: [] });
 
-    const result = mergeBooks(existing, incoming);
+describe('mergeUniqueBooks', () => {
+  it('appends new books and skips duplicates', () => {
+    const existing = [book('/works/OL1W'), book('/works/OL2W')];
+    const incoming = [book('/works/OL2W', 'Duplicate'), book('/works/OL3W')];
 
-    expect(result).toHaveLength(3);
-    expect(result.map((b) => b.key)).toEqual([
-      '/works/OL1W',
-      '/works/OL2W',
-      '/works/OL3W',
-    ]);
+    const result = mergeUniqueBooks(existing, incoming);
+
+    expect(result.map((b) => b.id)).toEqual(['/works/OL1W', '/works/OL2W', '/works/OL3W']);
+    expect(result[1].title).toBe('/works/OL2W');
   });
 
-  it('handles empty initial list', () => {
-    const incoming: Book[] = [{ key: '/works/OL1W', title: 'Book One' }];
-    expect(mergeBooks([], incoming)).toEqual(incoming);
+  it('works with an empty existing list', () => {
+    const incoming = [book('/works/OL1W')];
+    expect(mergeUniqueBooks([], incoming)).toEqual(incoming);
+  });
+
+  it('returns the existing list when every incoming book is a duplicate', () => {
+    const existing = [book('/works/OL1W')];
+    expect(mergeUniqueBooks(existing, [book('/works/OL1W')])).toEqual(existing);
   });
 });
