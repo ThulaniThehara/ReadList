@@ -14,7 +14,7 @@ interface ErrorViewProps {
 export const ErrorView: React.FC<ErrorViewProps> = ({ message, onRetry }) => {
   return (
     <View style={styles.container}>
-      <Feather name="alert-circle" size={48} color={theme.colors.error} />
+      <Feather name="alert-circle" size={theme.sizes.icon.lg} color={theme.colors.error} />
       <Text style={styles.message}>{message}</Text>
       <View style={styles.button}>
         <Button title="Retry" onPress={onRetry} />
