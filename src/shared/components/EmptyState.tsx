@@ -14,7 +14,7 @@ interface EmptyStateProps {
 export const EmptyState: React.FC<EmptyStateProps> = ({ title, message, icon = 'book-open' }) => {
   return (
     <View style={styles.container}>
-      <Feather name={icon} size={48} color={theme.colors.textMuted} />
+      <Feather name={icon} size={theme.sizes.icon.lg} color={theme.colors.textMuted} />
       <Text style={styles.title}>{title}</Text>
       {message ? <Text style={styles.message}>{message}</Text> : null}
     </View>
