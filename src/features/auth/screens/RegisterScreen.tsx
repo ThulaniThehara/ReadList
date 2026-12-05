@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Alert, StyleSheet, Text } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import type { AuthStackParamList } from '../../../navigation/types';
 import { Button } from '../../../shared/components/Button';
@@ -11,6 +11,7 @@ import { getErrorMessage } from '../../../shared/utils/getErrorMessage';
 import { theme } from '../../../theme/theme';
 import { useRegisterMutation } from '../api/authApi';
 import { registerLocalAccount } from '../localAccounts';
+import { BrandHeader } from '../components/BrandHeader';
 import { FormInput } from '../components/FormInput';
 import { registerSchema, splitFullName, type RegisterFormValues } from '../schemas';
 
@@ -43,7 +44,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <Screen scroll>
-      <Text style={styles.title}>Create account</Text>
+      <BrandHeader title="Create account" subtitle="Join ReadList in a minute" />
 
       <FormInput control={control} name="fullName" label="Full name" autoCapitalize="words" />
       <FormInput
@@ -65,18 +66,14 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
       {error ? <Text style={styles.apiError}>{error}</Text> : null}
 
       <Button title="Register" onPress={handleSubmit(onSubmit)} loading={isLoading} />
+      <View style={styles.spacer} />
       <Button title="Back to sign in" variant="secondary" onPress={() => navigation.goBack()} />
     </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  title: {
-    ...theme.typography.title,
-    color: theme.colors.text,
-    textAlign: 'center',
-    marginBottom: theme.spacing.lg,
-  },
+  spacer: { height: theme.spacing.sm },
   apiError: {
     ...theme.typography.body,
     color: theme.colors.error,
