@@ -26,8 +26,8 @@ export const FavouriteButton: React.FC<FavouriteButtonProps> = ({ book }) => {
     >
       <Feather
         name="heart"
-        size={22}
-        color={isFavourite ? theme.colors.error : theme.colors.textMuted}
+        size={theme.sizes.icon.md}
+        color={isFavourite ? theme.colors.favourite : theme.colors.textMuted}
       />
     </Pressable>
   );
