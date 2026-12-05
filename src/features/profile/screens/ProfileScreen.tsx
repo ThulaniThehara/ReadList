@@ -16,7 +16,7 @@ interface InfoRowProps {
 
 const InfoRow: React.FC<InfoRowProps> = ({ icon, label, value }) => (
   <View style={styles.row}>
-    <Feather name={icon} size={20} color={theme.colors.primary} />
+    <Feather name={icon} size={theme.sizes.icon.sm} color={theme.colors.primary} />
     <View style={styles.rowText}>
       <Text style={styles.rowLabel}>{label}</Text>
       <Text style={styles.rowValue}>{value}</Text>
@@ -33,7 +33,7 @@ export const ProfileScreen: React.FC = () => {
   return (
     <Screen scroll>
       <View style={styles.avatar}>
-        <Feather name="user" size={40} color={theme.colors.primary} />
+        <Feather name="user" size={theme.sizes.icon.lg} color={theme.colors.primary} />
       </View>
       <Text style={styles.name}>{fullName}</Text>
 
@@ -51,25 +51,26 @@ export const ProfileScreen: React.FC = () => {
 const styles = StyleSheet.create({
   avatar: {
     alignSelf: 'center',
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: theme.colors.surface,
+    width: theme.sizes.avatar,
+    height: theme.sizes.avatar,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: theme.spacing.md,
   },
   name: {
-    ...theme.typography.title,
+    ...theme.typography.display,
     color: theme.colors.text,
     textAlign: 'center',
     marginBottom: theme.spacing.lg,
   },
   card: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.radius.lg,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.lg,
+    ...theme.shadows.card,
   },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: theme.touchTarget },
   rowText: { marginLeft: theme.spacing.md, flex: 1 },
