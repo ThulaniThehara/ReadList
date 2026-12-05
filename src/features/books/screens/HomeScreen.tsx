@@ -1,5 +1,5 @@
-import React, { useCallback, useState } from 'react';
-import { FlatList, StyleSheet, Text } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, StyleSheet, Text } from 'react-native';
 
 import { useAppSelector } from '../../../app/hooks';
 import type { MainTabScreenProps } from '../../../navigation/types';
@@ -26,13 +26,25 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
   const page = pageState.query === query ? pageState.page : 1;
   const setPage = (next: number) => setPageState({ query, page: next });
 
-  const { data, isLoading, isFetching } = useSearchBooksQuery({ q: query, page });
+  const { data, isLoading, isFetching, refetch } = useSearchBooksQuery({ q: query, page });
   const hasMore = data ? data.books.length < data.numFound : false;
 
   // Guard: only ask for the next page when nothing is loading and there is more to load.
   const loadMore = () => {
     if (!isFetching && hasMore) setPage(page + 1);
   };
+
+  // Pull-to-refresh: go back to page 1 (its result replaces the whole list in the cache merge).
+  // If we are already on page 1 the args do not change, so refetch() is called instead.
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const refresh = () => {
+    setIsRefreshing(true);
+    if (page === 1) void refetch();
+    else setPage(1);
+  };
+  useEffect(() => {
+    if (isRefreshing && !isFetching) setIsRefreshing(false);
+  }, [isRefreshing, isFetching]);
 
   const openDetails = useCallback(
     (bookId: string) => navigation.navigate('BookDetails', { bookId }),
@@ -58,6 +70,14 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
           renderItem={renderItem}
           onEndReached={loadMore}
           onEndReachedThreshold={0.5}
+          refreshing={isRefreshing}
+          onRefresh={refresh}
+          // "Loading more" spinner, shown only while fetching a page after the first.
+          ListFooterComponent={
+            isFetching && page > 1 ? (
+              <ActivityIndicator style={styles.footer} color={theme.colors.primary} />
+            ) : null
+          }
           keyboardShouldPersistTaps="handled"
         />
       )}
@@ -66,6 +86,7 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
 };
 
 const styles = StyleSheet.create({
+  footer: { paddingVertical: theme.spacing.lg },
   greeting: {
     ...theme.typography.title,
     color: theme.colors.text,
