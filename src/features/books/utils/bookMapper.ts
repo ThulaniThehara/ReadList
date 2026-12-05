@@ -27,3 +27,18 @@ export const mapWorkToDetails = (work: RawWork, authors: string[]): BookDetails 
   coverId: work.covers?.find((id) => id > 0),
   authors,
 });
+
+// Open Library dates vary ("1965", "September 1996", "1996-09-01"), so just find the 4-digit year.
+const extractYear = (date: string | undefined): number | undefined => {
+  const match = date?.match(/(\d{4})/);
+  return match ? Number(match[1]) : undefined;
+};
+
+// The Details screen only has BookDetails, but favourites store a BookSummary snapshot.
+export const detailsToSummary = (details: BookDetails): BookSummary => ({
+  id: details.id,
+  title: details.title,
+  authors: details.authors,
+  firstPublishYear: extractYear(details.firstPublishDate),
+  coverId: details.coverId,
+});
