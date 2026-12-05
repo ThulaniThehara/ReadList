@@ -35,7 +35,7 @@ export const FavouritesScreen: React.FC<MainTabScreenProps<'Favourites'>> = ({ n
         ListEmptyComponent={
           <EmptyState
             title="No favourites yet"
-            message="Tap the heart on a book to save it here."
+            message="Tap the heart on any book."
             icon="heart"
           />
         }
