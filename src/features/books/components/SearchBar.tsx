@@ -13,7 +13,7 @@ interface SearchBarProps {
 export const SearchBar: React.FC<SearchBarProps> = ({ value, onChangeText }) => {
   return (
     <View style={styles.container}>
-      <Feather name="search" size={20} color={theme.colors.textMuted} />
+      <Feather name="search" size={theme.sizes.icon.sm} color={theme.colors.textMuted} />
       <TextInput
         accessibilityLabel="Search books"
         value={value}
@@ -32,7 +32,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ value, onChangeText }) => 
           onPress={() => onChangeText('')}
           style={styles.clear}
         >
-          <Feather name="x" size={20} color={theme.colors.textMuted} />
+          <Feather name="x" size={theme.sizes.icon.sm} color={theme.colors.textMuted} />
         </Pressable>
       ) : null}
     </View>
@@ -44,10 +44,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: theme.touchTarget,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.radius.lg,
+    ...theme.shadows.card,
     paddingLeft: theme.spacing.md,
     marginHorizontal: theme.spacing.md,
     marginBottom: theme.spacing.md,
