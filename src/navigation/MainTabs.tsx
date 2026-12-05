@@ -21,8 +21,16 @@ export const MainTabs: React.FC = () => {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
+        // Each screen draws its own title, so the navigator header is hidden.
+        headerShown: false,
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.textMuted,
+        tabBarLabelStyle: theme.typography.caption,
+        tabBarItemStyle: { minHeight: theme.touchTarget },
+        tabBarStyle: {
+          backgroundColor: theme.colors.card,
+          borderTopColor: theme.colors.border,
+        },
         tabBarIcon: ({ color, size }) => (
           <Feather name={TAB_ICONS[route.name]} size={size} color={color} />
         ),
