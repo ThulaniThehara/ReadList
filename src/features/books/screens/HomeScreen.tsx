@@ -1,10 +1,10 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useAppSelector } from '../../../app/hooks';
 import type { MainTabScreenProps } from '../../../navigation/types';
 import { getErrorMessage } from '../../../shared/utils/getErrorMessage';
-import { DEFAULT_QUERY } from '../../../shared/constants/config';
+import { DEFAULT_QUERY, END_REACHED_THRESHOLD } from '../../../shared/constants/config';
 import { Button } from '../../../shared/components/Button';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorView } from '../../../shared/components/ErrorView';
@@ -13,12 +13,16 @@ import { Screen } from '../../../shared/components/Screen';
 import { useDebounce } from '../../../shared/hooks/useDebounce';
 import { theme } from '../../../theme/theme';
 import { useSearchBooksQuery } from '../api/booksApi';
-import { BookCard } from '../components/BookCard';
+import { BOOK_CARD_ROW_HEIGHT, BookCard } from '../components/BookCard';
 import { SearchBar } from '../components/SearchBar';
 import type { BookSummary } from '../types';
 
 export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation }) => {
   const user = useAppSelector((state) => state.auth.user);
+
+  // Responsive grid: one column on phones, two on wide screens (tablets, landscape).
+  const { width } = useWindowDimensions();
+  const numColumns = width >= theme.layout.gridBreakpoint ? 2 : 1;
 
   // The search text is debounced (500 ms) so the API is not called on every keystroke.
   const [text, setText] = useState('');
@@ -58,17 +62,27 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
   );
 
   const renderItem = useCallback(
-    ({ item }: { item: BookSummary }) => <BookCard book={item} onPress={openDetails} />,
-    [openDetails],
+    ({ item }: { item: BookSummary }) => (
+      <View style={[styles.cell, { width: `${100 / numColumns}%` }]}>
+        <BookCard book={item} onPress={openDetails} />
+      </View>
+    ),
+    [openDetails, numColumns],
   );
 
   return (
     <Screen>
-      <Text style={styles.greeting}>Hello, {user?.firstName ?? 'reader'}</Text>
-      <SearchBar value={text} onChangeText={(value) => {
+      <View style={styles.header}>
+        <Text style={styles.caption}>Discover your next read</Text>
+        <Text style={styles.greeting}>Hello, {user?.firstName ?? 'reader'}</Text>
+      </View>
+      <SearchBar
+        value={text}
+        onChangeText={(value) => {
           setIsRefreshing(false);
           setText(value);
-        }} />
+        }}
+      />
 
       {isLoading ? (
         <LoadingView />
@@ -80,8 +94,28 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
           data={data?.books ?? []}
           keyExtractor={(book) => book.id}
           renderItem={renderItem}
+          // Changing the column count needs a fresh list instance.
+          key={numColumns}
+          numColumns={numColumns}
+          contentContainerStyle={[styles.listContent, !data?.books.length && styles.listEmpty]}
+          // Smooth scrolling: load the next page early (2 screens before the end), skip
+          // measuring rows (fixed height), and render only a small window of rows.
           onEndReached={loadMore}
-          onEndReachedThreshold={0.5}
+          onEndReachedThreshold={END_REACHED_THRESHOLD}
+          getItemLayout={
+            numColumns === 1
+              ? (_data, index) => ({
+                  length: BOOK_CARD_ROW_HEIGHT,
+                  offset: BOOK_CARD_ROW_HEIGHT * index,
+                  index,
+                })
+              : undefined
+          }
+          initialNumToRender={8}
+          maxToRenderPerBatch={8}
+          windowSize={7}
+          removeClippedSubviews
+          showsVerticalScrollIndicator={false}
           refreshing={showRefreshing}
           onRefresh={refresh}
           ListEmptyComponent={
@@ -108,10 +142,11 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
 };
 
 const styles = StyleSheet.create({
+  header: { paddingHorizontal: theme.spacing.md, paddingTop: theme.spacing.md, paddingBottom: theme.spacing.md },
+  caption: { ...theme.typography.label, color: theme.colors.primary },
+  greeting: { ...theme.typography.display, color: theme.colors.text },
+  listContent: { paddingHorizontal: theme.spacing.sm, paddingBottom: theme.spacing.lg },
+  listEmpty: { flexGrow: 1 },
+  cell: { paddingHorizontal: theme.spacing.xs, paddingBottom: theme.spacing.sm },
   footer: { paddingVertical: theme.spacing.lg },
-  greeting: {
-    ...theme.typography.title,
-    color: theme.colors.text,
-    padding: theme.spacing.md,
-  },
 });
