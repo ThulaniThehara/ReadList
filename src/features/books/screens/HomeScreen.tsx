@@ -1,23 +1,25 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
+import { useAppSelector } from '../../../app/hooks';
+import { Screen } from '../../../shared/components/Screen';
 import { theme } from '../../../theme/theme';
 
-// Placeholder screen: replaced by the real HomeScreen UI in a later phase.
+// Placeholder list area: the infinite-scroll book list is built in the books phase.
 export const HomeScreen: React.FC = () => {
+  const user = useAppSelector((state) => state.auth.user);
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>Home</Text>
-    </View>
+    <Screen>
+      <Text style={styles.greeting}>Hello, {user?.firstName ?? 'reader'}</Text>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: theme.colors.background,
+  greeting: {
+    ...theme.typography.title,
+    color: theme.colors.text,
+    padding: theme.spacing.md,
   },
-  text: { ...theme.typography.title, color: theme.colors.text },
 });
