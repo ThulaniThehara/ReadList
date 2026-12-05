@@ -1,10 +1,10 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-import type { Book } from '../books/types';
+import type { BookSummary } from '../books/types';
 
 // Placeholder slice: saved books. Add/remove/persist logic arrives in the favourites phase.
 export interface FavouritesState {
-  items: Book[];
+  items: BookSummary[];
 }
 
 const initialState: FavouritesState = {
