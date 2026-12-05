@@ -1,7 +1,8 @@
 import { Feather } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Image } from 'expo-image';
 import React from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import type { RootStackParamList } from '../../../navigation/types';
@@ -21,6 +22,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'BookDetails'>;
 // If loading fails (e.g. offline) but the book is a favourite, its saved snapshot is shown instead.
 export const BookDetailsScreen: React.FC<Props> = ({ route }) => {
   const { bookId } = route.params;
+  const { width } = useWindowDimensions();
   const dispatch = useAppDispatch();
   const { data, error, isLoading, refetch } = useGetBookDetailsQuery(bookId);
   const snapshot = useAppSelector((state) => state.favourites.items[bookId]);
@@ -35,9 +37,12 @@ export const BookDetailsScreen: React.FC<Props> = ({ route }) => {
   }
 
   const coverUrl = getCoverUrl(summary.coverId, 'L');
+  // Cover height follows the screen width (capped to the content column), so it scales on any device.
+  const coverHeight = Math.min(width, theme.layout.formMaxWidth) * theme.layout.detailsCoverRatio * 1.4;
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View style={styles.column}>
       {!data ? (
         <View style={styles.notice}>
           <Text style={styles.noticeText}>Full details are unavailable right now.</Text>
@@ -46,10 +51,16 @@ export const BookDetailsScreen: React.FC<Props> = ({ route }) => {
       ) : null}
 
       {coverUrl ? (
-        <Image source={{ uri: coverUrl }} style={styles.cover} resizeMode="contain" />
+        <Image
+          source={{ uri: coverUrl }}
+          style={[styles.cover, { height: coverHeight }]}
+          contentFit="contain"
+          transition={150}
+          cachePolicy="memory-disk"
+        />
       ) : (
-        <View style={[styles.cover, styles.coverPlaceholder]}>
-          <Feather name="book" size={64} color={theme.colors.textMuted} />
+        <View style={[styles.cover, styles.coverPlaceholder, { height: coverHeight }]}>
+          <Feather name="book" size={theme.sizes.icon.lg} color={theme.colors.primary} />
         </View>
       )}
 
@@ -82,6 +93,7 @@ export const BookDetailsScreen: React.FC<Props> = ({ route }) => {
           </View>
         </>
       ) : null}
+      </View>
     </ScrollView>
   );
 };
@@ -89,14 +101,15 @@ export const BookDetailsScreen: React.FC<Props> = ({ route }) => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.background },
   content: { padding: theme.spacing.md, paddingBottom: theme.spacing.xl },
-  cover: { width: '100%', height: 280, marginBottom: theme.spacing.md },
+  column: { width: '100%', maxWidth: theme.layout.formMaxWidth, alignSelf: 'center' },
+  cover: { width: '100%', marginBottom: theme.spacing.md },
   coverPlaceholder: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.primarySoft,
+    borderRadius: theme.radius.lg,
   },
-  title: { ...theme.typography.title, color: theme.colors.text },
+  title: { ...theme.typography.display, color: theme.colors.text },
   favouriteButton: { marginTop: theme.spacing.md },
   notice: {
     backgroundColor: theme.colors.surface,
@@ -116,10 +129,10 @@ const styles = StyleSheet.create({
   body: { ...theme.typography.body, color: theme.colors.text, lineHeight: 24 },
   subjects: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
   chip: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.primarySoft,
+    borderRadius: theme.radius.pill,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.xs,
   },
-  chipText: { ...theme.typography.caption, color: theme.colors.primary },
+  chipText: { ...theme.typography.label, color: theme.colors.primary },
 });
