@@ -1,4 +1,4 @@
-import { mapSearchDoc, mapWorkToDetails, normalizeDescription } from '../utils/bookMapper';
+import { detailsToSummary, mapSearchDoc, mapWorkToDetails, normalizeDescription } from '../utils/bookMapper';
 
 describe('normalizeDescription', () => {
   it('returns a plain string as is', () => {
@@ -37,5 +37,29 @@ describe('mapWorkToDetails', () => {
     expect(details.description).toBe('Sand.');
     expect(details.subjects).toEqual([]);
     expect(details.authors).toEqual(['Frank Herbert']);
+  });
+});
+
+describe('detailsToSummary', () => {
+  const details = {
+    id: '/works/OL1W',
+    title: 'Dune',
+    subjects: ['Sci-fi'],
+    authors: ['Frank Herbert'],
+    coverId: 9,
+  };
+
+  it('keeps the snapshot fields and extracts the year from a long date', () => {
+    expect(detailsToSummary({ ...details, firstPublishDate: 'August 1965' })).toEqual({
+      id: '/works/OL1W',
+      title: 'Dune',
+      authors: ['Frank Herbert'],
+      firstPublishYear: 1965,
+      coverId: 9,
+    });
+  });
+
+  it('leaves the year undefined when there is no date', () => {
+    expect(detailsToSummary(details).firstPublishYear).toBeUndefined();
   });
 });
