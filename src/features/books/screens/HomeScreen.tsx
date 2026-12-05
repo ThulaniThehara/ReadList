@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text } from 'react-native';
 
 import { useAppSelector } from '../../../app/hooks';
@@ -35,7 +35,9 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
 
   // Guard: only ask for the next page when nothing is loading and there is more to load.
   const loadMore = () => {
-    if (!isFetching && hasMore) setPage(page + 1);
+    if (isFetching || !hasMore) return;
+    setIsRefreshing(false);
+    setPage(page + 1);
   };
 
   // Pull-to-refresh: go back to page 1 (its result replaces the whole list in the cache merge).
@@ -46,9 +48,9 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
     if (page === 1) void refetch();
     else setPage(1);
   };
-  useEffect(() => {
-    if (isRefreshing && !isFetching) setIsRefreshing(false);
-  }, [isRefreshing, isFetching]);
+  // The pull spinner only shows while a fetch is running. The flag is cleared by the next
+  // user action (scroll to load more, or typing a search), so it can never get stuck on.
+  const showRefreshing = isRefreshing && isFetching;
 
   const openDetails = useCallback(
     (bookId: string) => navigation.navigate('BookDetails', { bookId }),
@@ -63,7 +65,10 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
   return (
     <Screen>
       <Text style={styles.greeting}>Hello, {user?.firstName ?? 'reader'}</Text>
-      <SearchBar value={text} onChangeText={setText} />
+      <SearchBar value={text} onChangeText={(value) => {
+          setIsRefreshing(false);
+          setText(value);
+        }} />
 
       {isLoading ? (
         <LoadingView />
@@ -77,7 +82,7 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
           renderItem={renderItem}
           onEndReached={loadMore}
           onEndReachedThreshold={0.5}
-          refreshing={isRefreshing}
+          refreshing={showRefreshing}
           onRefresh={refresh}
           ListEmptyComponent={
             <EmptyState
@@ -93,7 +98,7 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
             ) : isError ? (
               // A later page failed: keep the books already loaded and let the user retry.
               <Button title="Couldn't load more. Tap to retry" variant="secondary" onPress={refetch} />
-            ) : null
+            ) : undefined
           }
           keyboardShouldPersistTaps="handled"
         />
