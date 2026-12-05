@@ -10,6 +10,7 @@ import { Button } from '../../../shared/components/Button';
 import { Screen } from '../../../shared/components/Screen';
 import { theme } from '../../../theme/theme';
 import { signIn } from '../authSlice';
+import { BrandHeader } from '../components/BrandHeader';
 import { FormInput } from '../components/FormInput';
 import { loginSchema, type LoginFormValues } from '../schemas';
 
@@ -39,8 +40,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <Screen scroll>
-      <Text style={styles.title}>Welcome to ReadList</Text>
-      <Text style={styles.subtitle}>Sign in to discover books</Text>
+      <BrandHeader title="ReadList" subtitle="Sign in to discover your next read" />
 
       <FormInput
         control={control}
@@ -71,13 +71,6 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  title: { ...theme.typography.title, color: theme.colors.text, textAlign: 'center' },
-  subtitle: {
-    ...theme.typography.body,
-    color: theme.colors.textMuted,
-    textAlign: 'center',
-    marginBottom: theme.spacing.lg,
-  },
   apiError: {
     ...theme.typography.body,
     color: theme.colors.error,
