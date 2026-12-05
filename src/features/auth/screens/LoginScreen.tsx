@@ -1,5 +1,23 @@
 import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { theme } from '../../../theme/theme';
+
+// Placeholder screen: replaced by the real LoginScreen UI in a later phase.
 export const LoginScreen: React.FC = () => {
-  return null;
+  return (
+    <View style={styles.container}>
+      <Text style={styles.text}>Login</Text>
+    </View>
+  );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.background,
+  },
+  text: { ...theme.typography.title, color: theme.colors.text },
+});
