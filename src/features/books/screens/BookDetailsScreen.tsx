@@ -3,12 +3,14 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import type { RootStackParamList } from '../../../navigation/types';
+import { Button } from '../../../shared/components/Button';
 import { ErrorView } from '../../../shared/components/ErrorView';
 import { LoadingView } from '../../../shared/components/LoadingView';
 import { getErrorMessage } from '../../../shared/utils/getErrorMessage';
 import { theme } from '../../../theme/theme';
-import { FavouriteButton } from '../../favourites/components/FavouriteButton';
+import { selectIsFavourite, toggleFavourite } from '../../favourites/favouritesSlice';
 import { useGetBookDetailsQuery } from '../api/booksApi';
 import { detailsToSummary } from '../utils/bookMapper';
 import { getCoverUrl } from '../utils/cover';
@@ -16,19 +18,33 @@ import { getCoverUrl } from '../utils/cover';
 type Props = NativeStackScreenProps<RootStackParamList, 'BookDetails'>;
 
 // Receives only the book id and loads its own data (work details plus author names).
+// If loading fails (e.g. offline) but the book is a favourite, its saved snapshot is shown instead.
 export const BookDetailsScreen: React.FC<Props> = ({ route }) => {
   const { bookId } = route.params;
+  const dispatch = useAppDispatch();
   const { data, error, isLoading, refetch } = useGetBookDetailsQuery(bookId);
+  const snapshot = useAppSelector((state) => state.favourites.items[bookId]);
+  const isFavourite = useAppSelector((state) => selectIsFavourite(state, bookId));
 
   if (isLoading) return <LoadingView />;
-  if (!data) {
+
+  // The favourite toggle stores a BookSummary built from the details, or the existing snapshot.
+  const summary = data ? detailsToSummary(data) : snapshot;
+  if (!summary) {
     return <ErrorView message={getErrorMessage(error, 'Could not load this book')} onRetry={refetch} />;
   }
 
-  const coverUrl = getCoverUrl(data.coverId, 'L');
+  const coverUrl = getCoverUrl(summary.coverId, 'L');
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      {!data ? (
+        <View style={styles.notice}>
+          <Text style={styles.noticeText}>Full details are unavailable right now.</Text>
+          <Button title="Retry" variant="secondary" onPress={refetch} />
+        </View>
+      ) : null}
+
       {coverUrl ? (
         <Image source={{ uri: coverUrl }} style={styles.cover} resizeMode="contain" />
       ) : (
@@ -37,20 +53,24 @@ export const BookDetailsScreen: React.FC<Props> = ({ route }) => {
         </View>
       )}
 
-      <View style={styles.titleRow}>
-        <Text style={styles.title}>{data.title}</Text>
-        <FavouriteButton book={detailsToSummary(data)} />
-      </View>
-
-      <Text style={styles.meta}>{data.authors.join(', ') || 'Unknown author'}</Text>
-      {data.firstPublishDate ? (
-        <Text style={styles.meta}>First published {data.firstPublishDate}</Text>
+      <Text style={styles.title}>{summary.title}</Text>
+      <Text style={styles.meta}>{summary.authors.join(', ') || 'Unknown author'}</Text>
+      {summary.firstPublishYear ? (
+        <Text style={styles.meta}>First published {summary.firstPublishYear}</Text>
       ) : null}
 
-      <Text style={styles.heading}>Description</Text>
-      <Text style={styles.body}>{data.description ?? 'No description available.'}</Text>
+      <View style={styles.favouriteButton}>
+        <Button
+          title={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+          variant={isFavourite ? 'secondary' : 'primary'}
+          onPress={() => dispatch(toggleFavourite(summary))}
+        />
+      </View>
 
-      {data.subjects.length > 0 ? (
+      <Text style={styles.heading}>Description</Text>
+      <Text style={styles.body}>{data?.description ?? 'No description available.'}</Text>
+
+      {data && data.subjects.length > 0 ? (
         <>
           <Text style={styles.heading}>Subjects</Text>
           <View style={styles.subjects}>
@@ -76,8 +96,15 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.md,
   },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { ...theme.typography.title, color: theme.colors.text, flex: 1 },
+  title: { ...theme.typography.title, color: theme.colors.text },
+  favouriteButton: { marginTop: theme.spacing.md },
+  notice: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+  },
+  noticeText: { ...theme.typography.body, color: theme.colors.text, marginBottom: theme.spacing.sm },
   meta: { ...theme.typography.body, color: theme.colors.textMuted, marginTop: theme.spacing.xs },
   heading: {
     ...theme.typography.body,
