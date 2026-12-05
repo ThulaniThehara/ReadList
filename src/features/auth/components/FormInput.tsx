@@ -50,7 +50,7 @@ export function FormInput<T extends FieldValues>({
               >
                 <Feather
                   name={hidden ? 'eye' : 'eye-off'}
-                  size={20}
+                  size={theme.sizes.icon.sm}
                   color={theme.colors.textMuted}
                 />
               </Pressable>
@@ -66,8 +66,8 @@ export function FormInput<T extends FieldValues>({
 const styles = StyleSheet.create({
   wrapper: { marginBottom: theme.spacing.md },
   label: {
-    ...theme.typography.caption,
-    color: theme.colors.textMuted,
+    ...theme.typography.label,
+    color: theme.colors.text,
     marginBottom: theme.spacing.xs,
   },
   input: {
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.md,
     ...theme.typography.body,
     color: theme.colors.text,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.card,
   },
   inputWithIcon: { paddingRight: theme.touchTarget },
   inputError: { borderColor: theme.colors.error },
