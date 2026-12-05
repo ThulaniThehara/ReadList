@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { FlatList, StyleSheet, Text } from 'react-native';
+import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useAppSelector } from '../../../app/hooks';
 import type { MainTabScreenProps } from '../../../navigation/types';
@@ -13,6 +13,8 @@ import { selectFavouriteBooks } from '../favouritesSlice';
 // Lists saved books from the stored snapshots, so it works offline and needs no network call.
 export const FavouritesScreen: React.FC<MainTabScreenProps<'Favourites'>> = ({ navigation }) => {
   const favourites = useAppSelector(selectFavouriteBooks);
+  const { width } = useWindowDimensions();
+  const numColumns = width >= theme.layout.gridBreakpoint ? 2 : 1;
 
   const openDetails = useCallback(
     (bookId: string) => navigation.navigate('BookDetails', { bookId }),
@@ -20,8 +22,12 @@ export const FavouritesScreen: React.FC<MainTabScreenProps<'Favourites'>> = ({ n
   );
 
   const renderItem = useCallback(
-    ({ item }: { item: BookSummary }) => <BookCard book={item} onPress={openDetails} />,
-    [openDetails],
+    ({ item }: { item: BookSummary }) => (
+      <View style={[styles.cell, { width: `${100 / numColumns}%` }]}>
+        <BookCard book={item} onPress={openDetails} />
+      </View>
+    ),
+    [openDetails, numColumns],
   );
 
   return (
@@ -31,7 +37,10 @@ export const FavouritesScreen: React.FC<MainTabScreenProps<'Favourites'>> = ({ n
         data={favourites}
         keyExtractor={(book) => book.id}
         renderItem={renderItem}
-        contentContainerStyle={favourites.length === 0 ? styles.emptyContent : undefined}
+        key={numColumns}
+        numColumns={numColumns}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.listContent, favourites.length === 0 && styles.emptyContent]}
         ListEmptyComponent={
           <EmptyState
             title="No favourites yet"
@@ -45,6 +54,8 @@ export const FavouritesScreen: React.FC<MainTabScreenProps<'Favourites'>> = ({ n
 };
 
 const styles = StyleSheet.create({
-  title: { ...theme.typography.title, color: theme.colors.text, padding: theme.spacing.md },
+  title: { ...theme.typography.display, color: theme.colors.text, padding: theme.spacing.md },
+  listContent: { paddingHorizontal: theme.spacing.sm, paddingBottom: theme.spacing.lg },
+  cell: { paddingHorizontal: theme.spacing.xs, paddingBottom: theme.spacing.sm },
   emptyContent: { flexGrow: 1 },
 });
