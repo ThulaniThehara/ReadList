@@ -33,7 +33,6 @@ export const theme = {
     // Fixed card height lets the list skip layout measuring, which keeps scrolling smooth.
     bookCardHeight: 112,
     thumb: { width: 60, height: 88 },
-    tabBarHeight: 64,
   },
   layout: {
     // Forms stop growing on tablets and stay centred.
