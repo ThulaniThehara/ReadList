@@ -1,13 +1,13 @@
-// Navigation TypeScript parameter lists for AuthStack, MainTabs, and RootStack
+// Typed param lists for every navigator. Screens receive only IDs, never whole objects.
 export type AuthStackParamList = {
   Login: undefined;
   Register: undefined;
 };
 
 export type MainTabParamList = {
-  HomeTab: undefined;
-  FavouritesTab: undefined;
-  ProfileTab: undefined;
+  Home: undefined;
+  Favourites: undefined;
+  Profile: undefined;
 };
 
 export type RootStackParamList = {
