@@ -1,23 +1,50 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useCallback } from 'react';
+import { FlatList, StyleSheet, Text } from 'react-native';
 
+import { useAppSelector } from '../../../app/hooks';
+import type { MainTabScreenProps } from '../../../navigation/types';
+import { EmptyState } from '../../../shared/components/EmptyState';
+import { Screen } from '../../../shared/components/Screen';
 import { theme } from '../../../theme/theme';
+import { BookCard } from '../../books/components/BookCard';
+import type { BookSummary } from '../../books/types';
+import { selectFavouriteBooks } from '../favouritesSlice';
 
-// Placeholder screen: replaced by the real FavouritesScreen UI in a later phase.
-export const FavouritesScreen: React.FC = () => {
+// Lists saved books from the stored snapshots, so it works offline and needs no network call.
+export const FavouritesScreen: React.FC<MainTabScreenProps<'Favourites'>> = ({ navigation }) => {
+  const favourites = useAppSelector(selectFavouriteBooks);
+
+  const openDetails = useCallback(
+    (bookId: string) => navigation.navigate('BookDetails', { bookId }),
+    [navigation],
+  );
+
+  const renderItem = useCallback(
+    ({ item }: { item: BookSummary }) => <BookCard book={item} onPress={openDetails} />,
+    [openDetails],
+  );
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>Favourites</Text>
-    </View>
+    <Screen>
+      <Text style={styles.title}>Favourites</Text>
+      <FlatList
+        data={favourites}
+        keyExtractor={(book) => book.id}
+        renderItem={renderItem}
+        contentContainerStyle={favourites.length === 0 ? styles.emptyContent : undefined}
+        ListEmptyComponent={
+          <EmptyState
+            title="No favourites yet"
+            message="Tap the heart on a book to save it here."
+            icon="heart"
+          />
+        }
+      />
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: theme.colors.background,
-  },
-  text: { ...theme.typography.title, color: theme.colors.text },
+  title: { ...theme.typography.title, color: theme.colors.text, padding: theme.spacing.md },
+  emptyContent: { flexGrow: 1 },
 });
