@@ -12,5 +12,3 @@ export const rootReducer = combineReducers({
   [authApi.reducerPath]: authApi.reducer,
   [booksApi.reducerPath]: booksApi.reducer,
 });
-
-export type RootReducer = typeof rootReducer;
