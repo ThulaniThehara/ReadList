@@ -1,35 +1,47 @@
-# AI Usage Disclosure 🤖
+# AI Usage
 
-In accordance with the assignment guidelines for **IN3210 Mobile Applications Development - Assignment 2**, this document outlines the utilization of AI coding tools throughout the design and development of the **ReadList** application.
+IN3210 Assignment 2. I used **Claude Code** (an AI coding assistant) while building ReadList. This file says what I used it for and where I changed or corrected its output.
 
----
+## What I used AI for
 
-## 1. Scope of AI Usage
+- Planning the phases and the feature-based folder structure.
+- Writing first versions of code: the Redux store, RTK Query APIs (auth and books), navigation, screens and shared components.
+- Writing tests (schemas, favourites, mappers, pagination merge, and component tests).
+- Fixing lint, type and dependency problems, and tidying the theme and layout.
+- Drafting the README and this file.
 
-AI assistance was utilized for:
-- **Project Scaffolding**: Structuring the feature-based folder hierarchy (`src/features/*`, `src/shared/*`, `src/navigation/*`, `src/theme/*`).
-- **Boilerplate & Typed Interfaces**: Generating initial TypeScript contracts for Open Library Search responses, Work detail entities, and React Navigation param lists.
-- **Theme and Token Definition**: Setting up consistent design tokens (colors, typography, spacing, touch target metrics) based on modern mobile design guidelines.
-- **Unit Testing Scaffolding**: Generating initial test cases for deduplication logic (`mergeBooks.test.ts`), validation schemas, and Redux slices.
+I ran lint, the TypeScript check and the tests after each phase, and I made one commit per file change.
 
----
+## Cases where AI output was corrected or changed
 
-## 2. Human Corrections and Adjustments
+### 1. Registration that could not log in
+- **What the AI built:** registration exactly as planned, calling DummyJSON `POST /users/add` and redirecting to Login.
+- **Problem:** I registered an account and then signed in with it, and got "Invalid credentials". DummyJSON never stores users created by `/users/add`, so those logins can never work.
+- **What I changed:** the app now also saves the registered account on the device in SecureStore (`localAccounts.ts`). The `signIn` thunk checks local accounts first and then DummyJSON, and `restoreSession` understands the `local-<id>` token. I also added a "username already taken" check and tests.
+- **Trade-off I accepted:** the password is stored unhashed (inside SecureStore). That is fine for a demo but not for a real app.
 
-As required, below are concrete examples where AI-generated output was scrutinized, modified, or corrected:
+### 2. Pull-to-refresh spinner and a lint rule
+- **What the AI built:** an effect that set `isRefreshing` back to `false` when the fetch finished.
+- **Problem:** the project's ESLint rule (`react-hooks/set-state-in-effect`) rejected calling `setState` inside an effect, because it causes extra renders.
+- **What I changed:** the spinner is now derived (`isRefreshing && isFetching`), and the flag is cleared in event handlers (scrolling to load more or typing in search), so it cannot get stuck.
 
-### Case 1: Jest Preset Configuration in Expo SDK 58
-- **Initial AI Output**: The initial test runner script suggested running bare `jest` without explicit configuration, assuming Jest would automatically transform modern TypeScript and React Native ES modules via standard Babel defaults.
-- **Issue**: Running bare `jest` caused syntax errors when parsing TypeScript syntax inside test files (`SyntaxError: Missing initializer in const declaration`).
-- **Correction Made**: The configuration was corrected by declaring `"jest": { "preset": "jest-expo" }` inside `package.json` and adding `"types": ["jest"]` under `compilerOptions` in `tsconfig.json`. This correctly instructed Jest to invoke the `jest-expo` transformer for React Native and Expo environment globals.
+### 3. Page number and a new search
+- **What the plan suggested:** `useState(1)` for the page, reset to 1 inside an effect when the query changes.
+- **Problem:** for one render after the search text changes, the new query would be combined with the old page (for example page 3), which sends a wrong request.
+- **What I changed:** the page is stored together with the query it belongs to, and the page is 1 whenever the stored query differs from the current one.
 
-### Case 2: Strict Deduplication Strategy for Infinite Scroll
-- **Initial AI Output**: The generated pagination handler initially appended pages blindly using array spreading `[...oldBooks, ...newBooks]`.
-- **Issue**: The Open Library search index is dynamic; identical books or duplicate editions can appear across subsequent pagination pages (e.g., page 1 and page 2). Appending without deduplication causes React `key` collision warnings and repeated cards in the UI.
-- **Correction Made**: Created an explicit pure utility function `mergeBooks(existingBooks, newBooks)` that builds a `Set` of existing work keys (`/works/OL...W`) and filters incoming items to guarantee strict uniqueness across page boundaries.
+### 4. Missing dependency found by a test
+- **Problem:** my first component test failed with `Cannot find module 'expo-asset'`. `expo-font` (used by the Feather icons) needs `expo-asset`, which was not installed, so the app would have failed to bundle too.
+- **What I changed:** installed `expo-asset` and `expo-font` with `npx expo install`.
 
----
+### 5. Cover placeholder
+- **What the plan said:** return a placeholder when a book has no cover.
+- **What I changed:** `getCoverUrl` returns `null` and the card shows a Feather `book` icon instead. A remote placeholder image fails offline, and the assignment accepts an icon.
 
-## 3. Student Verification Statement
+### 6. A regex that lost its backslashes
+- **Problem:** when the AI wrote the year-extraction regex in `detailsToSummary`, the `\b` word boundaries were lost, and my unit test caught it (1 failing test).
+- **What I changed:** fixed the regex and kept the test.
 
-All architecture decisions, library selections (Redux Toolkit, RTK Query, expo-secure-store, React Hook Form, Zod), and code implementations have been reviewed, verified, and understood in accordance with academic integrity standards.
+## Verification
+
+I read and understand the code I submit: the RTK Query `serializeQueryArgs`/`merge`/`forceRefetch` pagination, the thunks and listener middleware, the SecureStore vs AsyncStorage split, and the navigation setup. I explain these in the README and in the demo video.
