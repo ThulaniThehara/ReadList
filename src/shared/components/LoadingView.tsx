@@ -7,7 +7,7 @@ interface LoadingViewProps {
   message?: string;
 }
 
-// Centred spinner used for full-screen loading states and the startup splash.
+// Centred spinner on Paper background for startup splash and full-screen loading states.
 export const LoadingView: React.FC<LoadingViewProps> = ({ message }) => {
   return (
     <View style={styles.container}>
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   message: {
-    ...theme.typography.body,
+    ...theme.typography.bodySm,
     color: theme.colors.textMuted,
     marginTop: theme.spacing.md,
   },
