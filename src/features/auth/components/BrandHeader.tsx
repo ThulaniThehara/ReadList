@@ -1,42 +1,40 @@
-import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { theme } from '../../../theme/theme';
 
 interface BrandHeaderProps {
+  kicker?: string;
   title: string;
   subtitle?: string;
 }
 
-// App mark + heading shown at the top of the Login and Register screens.
-export const BrandHeader: React.FC<BrandHeaderProps> = ({ title, subtitle }) => (
+// Editorial heading block shown at the top of Login, Create Account, and Reset Password screens.
+export const BrandHeader: React.FC<BrandHeaderProps> = ({ kicker, title, subtitle }) => (
   <View style={styles.container}>
-    <View style={styles.mark}>
-      <Feather name="book-open" size={theme.sizes.icon.lg} color={theme.colors.onPrimary} />
-    </View>
+    {kicker ? <Text style={styles.kicker}>{kicker}</Text> : null}
     <Text style={styles.title}>{title}</Text>
     {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
   </View>
 );
 
 const styles = StyleSheet.create({
-  container: { alignItems: 'center', marginBottom: theme.spacing.lg },
-  mark: {
-    width: theme.sizes.avatar,
-    height: theme.sizes.avatar,
-    borderRadius: theme.radius.lg,
-    backgroundColor: theme.colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: theme.spacing.md,
-    ...theme.shadows.card,
+  container: {
+    marginTop: theme.spacing.lg,
+    marginBottom: theme.spacing.lg,
   },
-  title: { ...theme.typography.display, color: theme.colors.text, textAlign: 'center' },
+  kicker: {
+    ...theme.typography.kicker,
+    color: theme.colors.primaryDark,
+    marginBottom: theme.spacing.smMd,
+  },
+  title: {
+    ...theme.typography.hero,
+    color: theme.colors.text,
+  },
   subtitle: {
     ...theme.typography.body,
     color: theme.colors.textMuted,
-    textAlign: 'center',
-    marginTop: theme.spacing.xs,
+    marginTop: theme.spacing.smMd,
   },
 });
