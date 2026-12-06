@@ -2,21 +2,23 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { AuthStackParamList } from '../../../navigation/types';
+import { BrandBar } from '../../../shared/components/BrandBar';
 import { Button } from '../../../shared/components/Button';
 import { Screen } from '../../../shared/components/Screen';
 import { getErrorMessage } from '../../../shared/utils/getErrorMessage';
 import { theme } from '../../../theme/theme';
 import { useRegisterMutation } from '../api/authApi';
-import { registerLocalAccount } from '../localAccounts';
 import { BrandHeader } from '../components/BrandHeader';
 import { FormInput } from '../components/FormInput';
+import { registerLocalAccount } from '../localAccounts';
 import { registerSchema, splitFullName, type RegisterFormValues } from '../schemas';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
+// Registration screen matching Figma "03 · Create account".
 export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   const [register, { isLoading }] = useRegisterMutation();
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +36,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     try {
       await register({ ...name, username, password }).unwrap();
       await registerLocalAccount({ ...name, username: username.trim(), password });
-      Alert.alert('Account created', 'You can now sign in with your new account.', [
+      Alert.alert('Account created', 'You can now log in with your new account.', [
         { text: 'OK', onPress: () => navigation.navigate('Login') },
       ]);
     } catch (e) {
@@ -42,42 +44,140 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     }
   };
 
+  const canGoBack = typeof navigation.canGoBack === 'function' && navigation.canGoBack();
+
   return (
-    <Screen scroll>
-      <BrandHeader title="Create account" subtitle="Join ReadList in a minute" />
+    <Screen scroll padded={false} edges={['top', 'left', 'right', 'bottom']}>
+      <BrandBar onBack={canGoBack ? () => navigation.goBack() : undefined} />
 
-      <FormInput control={control} name="fullName" label="Full name" autoCapitalize="words" />
-      <FormInput
-        control={control}
-        name="username"
-        label="Username"
-        autoCapitalize="none"
-        autoCorrect={false}
-      />
-      <FormInput control={control} name="password" label="Password" secureTextEntry autoCapitalize="none" />
-      <FormInput
-        control={control}
-        name="confirmPassword"
-        label="Confirm password"
-        secureTextEntry
-        autoCapitalize="none"
-      />
+      <View style={styles.body}>
+        <BrandHeader
+          kicker="CHAPTER ONE"
+          title={'Create your\naccount'}
+          subtitle="Start a reading list that’s all yours."
+        />
 
-      {error ? <Text style={styles.apiError}>{error}</Text> : null}
+        <FormInput
+          control={control}
+          name="fullName"
+          label="Full name"
+          placeholder="Alex Morgan"
+          icon="user"
+          autoCapitalize="words"
+        />
+        <FormInput
+          control={control}
+          name="username"
+          label="Username"
+          placeholder="alexmorgan"
+          icon="at-sign"
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+        <FormInput
+          control={control}
+          name="password"
+          label="Password"
+          placeholder="At least 6 characters"
+          icon="lock"
+          secureTextEntry
+          autoCapitalize="none"
+        />
+        <FormInput
+          control={control}
+          name="confirmPassword"
+          label="Confirm password"
+          placeholder="Repeat your password"
+          icon="lock"
+          secureTextEntry
+          autoCapitalize="none"
+        />
 
-      <Button title="Register" onPress={handleSubmit(onSubmit)} loading={isLoading} />
-      <View style={styles.spacer} />
-      <Button title="Back to sign in" variant="secondary" onPress={() => navigation.goBack()} />
+        {error ? (
+          <View style={styles.errorNotice} accessibilityRole="alert">
+            <Text style={styles.errorNoticeText}>{error}</Text>
+          </View>
+        ) : null}
+
+        <View style={styles.submitWrap}>
+          <Button title="Create account" onPress={handleSubmit(onSubmit)} loading={isLoading} />
+        </View>
+
+        <View style={styles.altRow}>
+          <Text style={styles.altPrompt}>Already have an account?</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Log in"
+            onPress={() => navigation.navigate('Login')}
+            style={({ pressed }) => [styles.altLinkTouch, pressed && styles.pressed]}
+          >
+            <Text style={styles.altLink}>Log in</Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.footer}>
+          <View style={styles.footerRule} />
+          <Text style={styles.footerCaption}>READLIST   /   YOUR NEXT GOOD READ</Text>
+        </View>
+      </View>
     </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  spacer: { height: theme.spacing.sm },
-  apiError: {
-    ...theme.typography.body,
-    color: theme.colors.error,
-    marginBottom: theme.spacing.md,
-    textAlign: 'center',
+  body: {
+    flex: 1,
+    paddingHorizontal: theme.spacing.lg,
   },
+  errorNotice: {
+    backgroundColor: theme.colors.errorBg,
+    borderRadius: theme.radius.sm,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: theme.spacing.md,
+  },
+  errorNoticeText: {
+    fontFamily: theme.fonts.medium,
+    fontSize: 13,
+    lineHeight: 19,
+    color: theme.colors.error,
+  },
+  submitWrap: {
+    marginTop: theme.spacing.sm,
+  },
+  altRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: theme.spacing.md,
+  },
+  altPrompt: {
+    ...theme.typography.bodySm,
+    color: theme.colors.textMuted,
+  },
+  altLinkTouch: {
+    minHeight: theme.touchTarget,
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+  },
+  altLink: {
+    fontFamily: theme.fonts.semiBold,
+    fontSize: 14,
+    lineHeight: 18,
+    color: theme.colors.primaryDark,
+  },
+  footer: {
+    marginTop: 'auto',
+    paddingTop: theme.spacing.lg,
+  },
+  footerRule: {
+    height: 1,
+    backgroundColor: theme.colors.border,
+    marginBottom: theme.spacing.md,
+  },
+  footerCaption: {
+    ...theme.typography.kicker,
+    color: theme.colors.textMuted,
+  },
+  pressed: { opacity: 0.7 },
 });
