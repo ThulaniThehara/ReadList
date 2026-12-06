@@ -29,4 +29,5 @@ export const authApi = createApi({
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation, useGetMeQuery } = authApi;
+// Login and getMe are called from thunks (authSlice); only register is used as a hook.
+export const { useRegisterMutation } = authApi;
