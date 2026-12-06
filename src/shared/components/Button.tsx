@@ -11,7 +11,7 @@ interface ButtonProps {
   variant?: 'primary' | 'secondary';
 }
 
-// Themed button with a touch target of at least 48dp and a built-in loading state.
+// Themed action button matching Figma "Action button" (52dp height, >= 48dp touch target).
 export const Button: React.FC<ButtonProps> = ({
   title,
   onPress,
@@ -30,14 +30,23 @@ export const Button: React.FC<ButtonProps> = ({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        isPrimary ? styles.primary : styles.secondary,
-        (pressed || inactive) && styles.dimmed,
+        disabled ? styles.disabled : isPrimary ? styles.primary : styles.secondary,
+        pressed && !inactive && styles.pressed,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={isPrimary ? theme.colors.onPrimary : theme.colors.primary} />
+        <ActivityIndicator
+          color={disabled ? theme.colors.disabledText : isPrimary ? theme.colors.onPrimary : theme.colors.primaryDark}
+        />
       ) : (
-        <Text style={[styles.label, !isPrimary && styles.secondaryLabel]}>{title}</Text>
+        <Text
+          style={[
+            styles.label,
+            disabled ? styles.disabledLabel : !isPrimary && styles.secondaryLabel,
+          ]}
+        >
+          {title}
+        </Text>
       )}
     </Pressable>
   );
@@ -45,19 +54,32 @@ export const Button: React.FC<ButtonProps> = ({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: theme.touchTarget,
-    borderRadius: theme.radius.md,
+    minHeight: theme.sizes.buttonHeight,
+    borderRadius: theme.radius.button,
     paddingHorizontal: theme.spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primary: { backgroundColor: theme.colors.primary },
-  secondary: {
-    backgroundColor: theme.colors.transparent,
-    borderWidth: 1.5,
-    borderColor: theme.colors.primary,
+  primary: {
+    backgroundColor: theme.colors.primary,
   },
-  dimmed: { opacity: 0.6 },
-  label: { ...theme.typography.body, fontWeight: '600', color: theme.colors.onPrimary },
-  secondaryLabel: { color: theme.colors.primary },
+  secondary: {
+    backgroundColor: theme.colors.card,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  disabled: {
+    backgroundColor: theme.colors.disabledBg,
+  },
+  pressed: { opacity: 0.85 },
+  label: {
+    ...theme.typography.subtitle,
+    color: theme.colors.onPrimary,
+  },
+  secondaryLabel: {
+    color: theme.colors.text,
+  },
+  disabledLabel: {
+    color: theme.colors.disabledText,
+  },
 });
