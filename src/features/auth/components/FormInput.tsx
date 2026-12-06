@@ -9,14 +9,18 @@ interface FormInputProps<T extends FieldValues> extends Omit<TextInputProps, 'va
   control: Control<T>;
   name: Path<T>;
   label: string;
+  icon?: keyof typeof Feather.glyphMap;
+  hasExternalError?: boolean;
 }
 
-// Reusable labelled input wired to React Hook Form via Controller, with inline error text.
-// Password fields (secureTextEntry) get an eye button to show or hide the text.
+// Labelled form field matching Figma "02 / FORM FIELD": leading Feather icon, 50dp white surface,
+// optional password visibility toggle, and crimson error border + inline message.
 export function FormInput<T extends FieldValues>({
   control,
   name,
   label,
+  icon,
+  hasExternalError = false,
   secureTextEntry,
   ...inputProps
 }: FormInputProps<T>) {
@@ -27,38 +31,49 @@ export function FormInput<T extends FieldValues>({
     <Controller
       control={control}
       name={name}
-      render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
-        <View style={styles.wrapper}>
-          <Text style={styles.label}>{label}</Text>
-          <View>
-            <TextInput
-              {...inputProps}
-              accessibilityLabel={label}
-              value={value}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              secureTextEntry={isPassword && hidden}
-              placeholderTextColor={theme.colors.textMuted}
-              style={[styles.input, isPassword && styles.inputWithIcon, error && styles.inputError]}
-            />
-            {isPassword ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
-                onPress={() => setHidden((current) => !current)}
-                style={styles.eye}
-              >
+      render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => {
+        const isInvalid = Boolean(error) || hasExternalError;
+        return (
+          <View style={styles.wrapper}>
+            <Text style={styles.label}>{label}</Text>
+            <View style={[styles.surface, isInvalid && styles.surfaceError]}>
+              {icon ? (
                 <Feather
-                  name={hidden ? 'eye' : 'eye-off'}
+                  name={icon}
                   size={theme.sizes.icon.sm}
-                  color={theme.colors.textMuted}
+                  color={isInvalid ? theme.colors.error : theme.colors.textMuted}
+                  style={styles.leadingIcon}
                 />
-              </Pressable>
-            ) : null}
+              ) : null}
+              <TextInput
+                {...inputProps}
+                accessibilityLabel={label}
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                secureTextEntry={isPassword && hidden}
+                placeholderTextColor={theme.colors.textMuted}
+                style={[styles.input, isPassword && styles.inputWithEye]}
+              />
+              {isPassword ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
+                  onPress={() => setHidden((current) => !current)}
+                  style={styles.eye}
+                >
+                  <Feather
+                    name={hidden ? 'eye' : 'eye-off'}
+                    size={theme.sizes.icon.sm}
+                    color={theme.colors.textMuted}
+                  />
+                </Pressable>
+              ) : null}
+            </View>
+            {error ? <Text style={styles.error}>{error.message}</Text> : null}
           </View>
-          {error ? <Text style={styles.error}>{error.message}</Text> : null}
-        </View>
-      )}
+        );
+      }}
     />
   );
 }
@@ -68,32 +83,43 @@ const styles = StyleSheet.create({
   label: {
     ...theme.typography.label,
     color: theme.colors.text,
-    marginBottom: theme.spacing.xs,
+    marginBottom: 6,
   },
-  input: {
-    minHeight: theme.touchTarget,
+  surface: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: theme.sizes.inputHeight,
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderRadius: theme.radius.md,
-    paddingHorizontal: theme.spacing.md,
-    ...theme.typography.body,
-    color: theme.colors.text,
     backgroundColor: theme.colors.card,
+    paddingLeft: 14,
   },
-  inputWithIcon: { paddingRight: theme.touchTarget },
-  inputError: { borderColor: theme.colors.error },
+  surfaceError: {
+    borderColor: theme.colors.error,
+  },
+  leadingIcon: {
+    marginRight: 11,
+  },
+  input: {
+    flex: 1,
+    minHeight: theme.touchTarget,
+    paddingRight: theme.spacing.md,
+    ...theme.typography.bodySm,
+    color: theme.colors.text,
+  },
+  inputWithEye: {
+    paddingRight: 0,
+  },
   eye: {
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    bottom: 0,
     width: theme.touchTarget,
+    height: theme.touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
   },
   error: {
     ...theme.typography.caption,
     color: theme.colors.error,
-    marginTop: theme.spacing.xs,
+    marginTop: 6,
   },
 });
