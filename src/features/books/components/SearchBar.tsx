@@ -3,6 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { theme } from '../../../theme/theme';
+import { useTheme } from '../../../theme/useTheme';
 
 interface SearchBarProps {
   value: string;
@@ -11,19 +12,21 @@ interface SearchBarProps {
 
 // Quiet editorial search input matching Figma form-field styling. Debouncing is done by HomeScreen.
 export const SearchBar: React.FC<SearchBarProps> = ({ value, onChangeText }) => {
+  const { colors } = useTheme();
+
   return (
-    <View style={styles.container}>
-      <Feather name="search" size={theme.sizes.icon.sm} color={theme.colors.textMuted} />
+    <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      <Feather name="search" size={theme.sizes.icon.sm} color={colors.textMuted} />
       <TextInput
         accessibilityLabel="Search books"
         value={value}
         onChangeText={onChangeText}
         placeholder="Search books or authors"
-        placeholderTextColor={theme.colors.textMuted}
+        placeholderTextColor={colors.textMuted}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
-        style={styles.input}
+        style={[styles.input, { color: colors.text }]}
       />
       {value.length > 0 ? (
         <Pressable
@@ -32,7 +35,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ value, onChangeText }) => 
           onPress={() => onChangeText('')}
           style={styles.clear}
         >
-          <Feather name="x" size={theme.sizes.icon.sm} color={theme.colors.textMuted} />
+          <Feather name="x" size={theme.sizes.icon.sm} color={colors.textMuted} />
         </Pressable>
       ) : null}
     </View>
@@ -44,10 +47,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: theme.touchTarget,
-    backgroundColor: theme.colors.card,
     borderRadius: theme.radius.md,
     borderWidth: 1,
-    borderColor: theme.colors.border,
     paddingLeft: 14,
     marginHorizontal: theme.spacing.lg,
     marginBottom: theme.spacing.smMd,
@@ -55,7 +56,6 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     ...theme.typography.bodySm,
-    color: theme.colors.text,
     marginLeft: 10,
     minHeight: theme.touchTarget,
   },
