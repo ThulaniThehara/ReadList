@@ -9,17 +9,22 @@ import { BrandBar } from '../../../shared/components/BrandBar';
 import { Button } from '../../../shared/components/Button';
 import { Screen } from '../../../shared/components/Screen';
 import { theme } from '../../../theme/theme';
+import { useTheme } from '../../../theme/useTheme';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Welcome'>;
 
 // Entry screen matching Figma "01 · Welcome".
 export const WelcomeScreen: React.FC<Props> = ({ navigation }) => {
+  const { colors } = useTheme();
+
   return (
     <Screen scroll padded={false} edges={['top', 'left', 'right', 'bottom']}>
       <BrandBar />
       <View style={styles.body}>
-        <View style={styles.heroCard}>
-          <Text style={styles.heroKicker}>THE POCKET READING CLUB</Text>
+        <View style={[styles.heroCard, { backgroundColor: colors.heroDark }]}>
+          <Text style={[styles.heroKicker, { color: colors.heroKicker }]}>
+            THE POCKET READING CLUB
+          </Text>
           <View style={styles.artworkWrap}>
             <Image
               source={welcomeBooksIllustration}
@@ -28,10 +33,12 @@ export const WelcomeScreen: React.FC<Props> = ({ navigation }) => {
               accessible={false}
             />
           </View>
-          <Text style={styles.heroTitle}>{'Find your next\nfavourite book.'}</Text>
+          <Text style={[styles.heroTitle, { color: colors.onPrimary }]}>
+            {'Find your next\nfavourite book.'}
+          </Text>
         </View>
 
-        <Text style={styles.lead}>
+        <Text style={[styles.lead, { color: colors.textMuted }]}>
           Discover books worth your time and keep the ones you love in one place.
         </Text>
 
@@ -47,7 +54,9 @@ export const WelcomeScreen: React.FC<Props> = ({ navigation }) => {
           />
         </View>
 
-        <Text style={styles.tagline}>A LITTLE MORE READING, A LOT LESS SCROLLING.</Text>
+        <Text style={[styles.tagline, { color: colors.textMuted }]}>
+          A LITTLE MORE READING, A LOT LESS SCROLLING.
+        </Text>
       </View>
     </Screen>
   );
@@ -61,7 +70,6 @@ const styles = StyleSheet.create({
     paddingBottom: theme.spacing.md,
   },
   heroCard: {
-    backgroundColor: theme.colors.heroDark,
     borderRadius: theme.radius.xl,
     paddingHorizontal: 20,
     paddingTop: 22,
@@ -70,7 +78,6 @@ const styles = StyleSheet.create({
   },
   heroKicker: {
     ...theme.typography.kicker,
-    color: theme.colors.heroKicker,
   },
   artworkWrap: {
     alignItems: 'center',
@@ -87,13 +94,11 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.display,
     fontSize: 38,
     lineHeight: 43,
-    color: theme.colors.onPrimary,
   },
   lead: {
     ...theme.typography.body,
     fontSize: 16,
     lineHeight: 24,
-    color: theme.colors.textMuted,
     marginTop: theme.spacing.lg,
     marginBottom: theme.spacing.xl,
   },
@@ -105,7 +110,6 @@ const styles = StyleSheet.create({
     fontSize: 9,
     lineHeight: 14,
     letterSpacing: 1.2,
-    color: theme.colors.textMuted,
     textAlign: 'center',
     marginTop: theme.spacing.xl,
   },
