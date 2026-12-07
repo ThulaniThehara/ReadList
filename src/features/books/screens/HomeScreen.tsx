@@ -234,7 +234,7 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
                   You’ve reached the end of this collection.
                 </Text>
               </View>
-            ) : null
+            ) : undefined
           }
           keyboardShouldPersistTaps="handled"
         />
