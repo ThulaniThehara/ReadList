@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { theme } from '../../theme/theme';
+import { useTheme } from '../../theme/useTheme';
 import { Button } from './Button';
 
 interface ErrorViewProps {
@@ -20,12 +21,14 @@ export const ErrorView: React.FC<ErrorViewProps> = ({
   title = 'Books couldn’t load',
   retryLabel = 'Retry',
 }) => {
+  const { colors } = useTheme();
+
   return (
     <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.kicker}>{kicker}</Text>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.message}>{message}</Text>
+      <View style={[styles.card, { backgroundColor: colors.errorBg }]}>
+        <Text style={[styles.kicker, { color: colors.error }]}>{kicker}</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+        <Text style={[styles.message, { color: colors.textMuted }]}>{message}</Text>
       </View>
       <View style={styles.button}>
         <Button title={retryLabel} onPress={onRetry} />
@@ -41,26 +44,22 @@ const styles = StyleSheet.create({
     paddingTop: theme.spacing.lg,
   },
   card: {
-    backgroundColor: theme.colors.errorBg,
     borderRadius: theme.radius.lg,
     padding: 20,
     minHeight: 168,
   },
   kicker: {
     ...theme.typography.kicker,
-    color: theme.colors.error,
     marginBottom: theme.spacing.smMd,
   },
   title: {
     ...theme.typography.sectionTitle,
     fontSize: 28,
     lineHeight: 36,
-    color: theme.colors.text,
     marginBottom: theme.spacing.smMd,
   },
   message: {
     ...theme.typography.bodySm,
-    color: theme.colors.textMuted,
   },
   button: {
     marginTop: theme.spacing.lg,
