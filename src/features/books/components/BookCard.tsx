@@ -4,6 +4,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { theme } from '../../../theme/theme';
+import { useTheme } from '../../../theme/useTheme';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import type { BookSummary } from '../types';
 import { getCoverUrl } from '../utils/cover';
@@ -19,11 +20,12 @@ interface BookCardProps {
 // Book row matching Figma "REUSABLE / BOOK ROW": 58x83 cover, title, author, year tag, and circular save toggle.
 // The favourite button is a sibling of the tappable area so the two presses never nest.
 function BookCardComponent({ book, onPress }: BookCardProps) {
+  const { colors } = useTheme();
   const coverUrl = getCoverUrl(book.coverId, 'M');
   const authors = book.authors.join(', ') || 'Unknown author';
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${book.title} by ${authors}`}
@@ -34,27 +36,31 @@ function BookCardComponent({ book, onPress }: BookCardProps) {
           // expo-image caches covers in memory and on disk, so scrolling back is instant.
           <Image
             source={{ uri: coverUrl }}
-            style={styles.cover}
+            style={[styles.cover, { backgroundColor: colors.heroCoverBg }]}
             contentFit="cover"
             transition={150}
             cachePolicy="memory-disk"
             recyclingKey={book.id}
           />
         ) : (
-          <View style={[styles.cover, styles.coverPlaceholder]}>
-            <View style={styles.coverSpine} />
-            <Feather name="book" size={theme.sizes.icon.md} color={theme.colors.heroCoverAccent} />
+          <View
+            style={[styles.cover, styles.coverPlaceholder, { backgroundColor: colors.heroCoverBg }]}
+          >
+            <View style={[styles.coverSpine, { backgroundColor: colors.heroCoverAccent }]} />
+            <Feather name="book" size={theme.sizes.icon.md} color={colors.heroCoverAccent} />
           </View>
         )}
         <View style={styles.text}>
-          <Text style={styles.title} numberOfLines={2}>
+          <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>
             {book.title}
           </Text>
-          <Text style={styles.authors} numberOfLines={1}>
+          <Text style={[styles.authors, { color: colors.textMuted }]} numberOfLines={1}>
             {authors}
           </Text>
           {book.firstPublishYear ? (
-            <Text style={styles.yearText}>{book.firstPublishYear}</Text>
+            <Text style={[styles.yearText, { color: colors.primaryDark }]}>
+              {book.firstPublishYear}
+            </Text>
           ) : null}
         </View>
       </Pressable>
@@ -71,10 +77,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     height: BOOK_CARD_HEIGHT,
-    backgroundColor: theme.colors.card,
     borderRadius: theme.radius.md,
     borderWidth: 1,
-    borderColor: theme.colors.border,
     paddingRight: theme.spacing.sm,
     overflow: 'hidden',
   },
@@ -92,7 +96,6 @@ const styles = StyleSheet.create({
     width: theme.sizes.thumb.width,
     height: theme.sizes.thumb.height,
     borderRadius: theme.radius.xs,
-    backgroundColor: theme.colors.heroCoverBg,
     overflow: 'hidden',
   },
   coverPlaceholder: {
@@ -105,7 +108,6 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     width: 3,
-    backgroundColor: theme.colors.heroCoverAccent,
     opacity: 0.25,
   },
   text: {
@@ -115,18 +117,15 @@ const styles = StyleSheet.create({
   },
   title: {
     ...theme.typography.cardTitle,
-    color: theme.colors.text,
   },
   authors: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
     marginTop: 5,
   },
   yearText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 11,
     lineHeight: 14,
-    color: theme.colors.primaryDark,
     marginTop: 4,
   },
 });
