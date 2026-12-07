@@ -63,7 +63,7 @@ describe('ProfileScreen Settings & Dark Mode', () => {
   it('switches to dark mode via the toggle and persists the choice', async () => {
     const { store } = await renderProfile();
 
-    fireEvent(screen.getByRole('switch', { name: 'Dark mode' }), 'valueChange', true);
+    await fireEvent(screen.getByRole('switch', { name: 'Dark mode' }), 'valueChange', true);
 
     expect(store.getState().theme.mode).toBe('dark');
     expect(screen.getByRole('switch', { name: 'Dark mode' })).toHaveProp('value', true);
