@@ -14,6 +14,7 @@ import { ErrorView } from '../../../shared/components/ErrorView';
 import { LoadingView } from '../../../shared/components/LoadingView';
 import { getErrorMessage } from '../../../shared/utils/getErrorMessage';
 import { theme } from '../../../theme/theme';
+import { useTheme } from '../../../theme/useTheme';
 import { selectIsFavourite, toggleFavourite } from '../../favourites/favouritesSlice';
 import { useGetBookDetailsQuery } from '../api/booksApi';
 import { detailsToSummary } from '../utils/bookMapper';
@@ -24,6 +25,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'BookDetails'>;
 // Receives only the book id and loads its own data (work details plus author names).
 // Matches Figma "07 · Book details" and "08 · Details saved".
 export const BookDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
+  const { colors } = useTheme();
   const { bookId } = route.params;
   const dispatch = useAppDispatch();
   const { data, error, isLoading, refetch } = useGetBookDetailsQuery(bookId);
@@ -32,7 +34,10 @@ export const BookDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
+      <SafeAreaView
+        style={[styles.safe, { backgroundColor: colors.background }]}
+        edges={['top', 'left', 'right', 'bottom']}
+      >
         <BrandBar onBack={() => navigation.goBack()} titleOnly="Book details" />
         <LoadingView message="Loading book details…" />
       </SafeAreaView>
@@ -43,7 +48,10 @@ export const BookDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
   const summary = data ? detailsToSummary(data) : snapshot;
   if (!summary) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
+      <SafeAreaView
+        style={[styles.safe, { backgroundColor: colors.background }]}
+        edges={['top', 'left', 'right', 'bottom']}
+      >
         <BrandBar onBack={() => navigation.goBack()} titleOnly="Book details" />
         <ErrorView
           kicker="CONNECTION ISSUE"
@@ -65,7 +73,10 @@ export const BookDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
   const subjectCount = data && data.subjects.length > 0 ? String(data.subjects.length) : '—';
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+    <SafeAreaView
+      style={[styles.safe, { backgroundColor: colors.background }]}
+      edges={['top', 'left', 'right']}
+    >
       <BrandBar onBack={() => navigation.goBack()} titleOnly="Book details" />
 
       <ScrollView
@@ -75,13 +86,15 @@ export const BookDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
       >
         <View style={styles.column}>
           {!data ? (
-            <View style={styles.notice}>
-              <Text style={styles.noticeText}>Full details are unavailable right now.</Text>
+            <View style={[styles.notice, { backgroundColor: colors.errorBg }]}>
+              <Text style={[styles.noticeText, { color: colors.error }]}>
+                Full details are unavailable right now.
+              </Text>
               <Button title="Try again" variant="secondary" onPress={refetch} />
             </View>
           ) : null}
 
-          <View style={styles.showcase}>
+          <View style={[styles.showcase, { backgroundColor: colors.heroDark }]}>
             <Image
               source={detailsOrbitIllustration}
               style={styles.orbit}
@@ -91,56 +104,69 @@ export const BookDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
             {coverUrl ? (
               <Image
                 source={{ uri: coverUrl }}
-                style={styles.cover}
+                style={[styles.cover, { backgroundColor: colors.heroCoverBg }]}
                 contentFit="cover"
                 transition={150}
                 cachePolicy="memory-disk"
               />
             ) : (
-              <View style={[styles.cover, styles.coverPlaceholder]}>
-                <View style={styles.coverSpine} />
-                <Feather name="book" size={36} color={theme.colors.heroCoverAccent} />
+              <View
+                style={[
+                  styles.cover,
+                  styles.coverPlaceholder,
+                  { backgroundColor: colors.heroCoverBg },
+                ]}
+              >
+                <View style={[styles.coverSpine, { backgroundColor: colors.heroCoverAccent }]} />
+                <Feather name="book" size={36} color={colors.heroCoverAccent} />
               </View>
             )}
           </View>
 
-          <Text style={styles.kicker} numberOfLines={1}>
+          <Text style={[styles.kicker, { color: colors.primaryDark }]} numberOfLines={1}>
             {kicker}
           </Text>
-          <Text style={styles.title}>{summary.title}</Text>
-          <Text style={styles.author}>{summary.authors.join(', ') || 'Unknown author'}</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{summary.title}</Text>
+          <Text style={[styles.author, { color: colors.textMuted }]}>
+            {summary.authors.join(', ') || 'Unknown author'}
+          </Text>
 
           <View style={styles.metaRow}>
-            <View style={styles.metaCard}>
-              <Text style={styles.metaValue} numberOfLines={1}>
+            <View style={[styles.metaCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <Text style={[styles.metaValue, { color: colors.text }]} numberOfLines={1}>
                 {publishedValue}
               </Text>
-              <Text style={styles.metaLabel}>Published</Text>
+              <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Published</Text>
             </View>
-            <View style={styles.metaCard}>
-              <Text style={styles.metaValue} numberOfLines={1}>
+            <View style={[styles.metaCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <Text style={[styles.metaValue, { color: colors.text }]} numberOfLines={1}>
                 {subjectCount}
               </Text>
-              <Text style={styles.metaLabel}>Subjects</Text>
+              <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Subjects</Text>
             </View>
-            <View style={styles.metaCard}>
-              <Text style={styles.metaValue} numberOfLines={1}>
+            <View style={[styles.metaCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <Text style={[styles.metaValue, { color: colors.text }]} numberOfLines={1}>
                 {isFavourite ? 'Saved' : 'Browse'}
               </Text>
-              <Text style={styles.metaLabel}>Shelf</Text>
+              <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Shelf</Text>
             </View>
           </View>
 
-          <Text style={styles.heading}>About the book</Text>
-          <Text style={styles.body}>{data?.description ?? 'No description available.'}</Text>
+          <Text style={[styles.heading, { color: colors.text }]}>About the book</Text>
+          <Text style={[styles.body, { color: colors.textMuted }]}>
+            {data?.description ?? 'No description available.'}
+          </Text>
 
           {data && data.subjects.length > 0 ? (
             <View style={styles.subjectsBlock}>
-              <Text style={styles.subjectsKicker}>SUBJECTS</Text>
+              <Text style={[styles.subjectsKicker, { color: colors.textMuted }]}>SUBJECTS</Text>
               <View style={styles.subjects}>
                 {data.subjects.slice(0, 10).map((subject) => (
-                  <View key={subject} style={styles.chip}>
-                    <Text style={styles.chipText}>{subject}</Text>
+                  <View
+                    key={subject}
+                    style={[styles.chip, { backgroundColor: colors.primarySoft }]}
+                  >
+                    <Text style={[styles.chipText, { color: colors.primaryDark }]}>{subject}</Text>
                   </View>
                 ))}
               </View>
@@ -148,15 +174,23 @@ export const BookDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
           ) : null}
 
           {isFavourite ? (
-            <View style={styles.savedBanner}>
-              <Feather name="check" size={17} color={theme.colors.primaryDark} />
-              <Text style={styles.savedBannerText}>Saved to your favourites</Text>
+            <View style={[styles.savedBanner, { backgroundColor: colors.primarySoft }]}>
+              <Feather name="check" size={17} color={colors.primaryDark} />
+              <Text style={[styles.savedBannerText, { color: colors.primaryDark }]}>
+                Saved to your favourites
+              </Text>
             </View>
           ) : null}
         </View>
       </ScrollView>
 
-      <SafeAreaView style={styles.bottomBar} edges={['bottom']}>
+      <SafeAreaView
+        style={[
+          styles.bottomBar,
+          { backgroundColor: colors.card, borderTopColor: colors.border },
+        ]}
+        edges={['bottom']}
+      >
         <View style={styles.bottomInner}>
           <Button
             title={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
@@ -170,7 +204,7 @@ export const BookDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: theme.colors.background },
+  safe: { flex: 1 },
   scroll: { flex: 1 },
   content: {
     paddingHorizontal: theme.spacing.lg,
@@ -183,19 +217,16 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   notice: {
-    backgroundColor: theme.colors.errorBg,
     borderRadius: theme.radius.md,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.md,
   },
   noticeText: {
     ...theme.typography.bodySm,
-    color: theme.colors.error,
     marginBottom: theme.spacing.smMd,
   },
   showcase: {
     height: 216,
-    backgroundColor: theme.colors.heroDark,
     borderRadius: theme.radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
@@ -211,7 +242,6 @@ const styles = StyleSheet.create({
     width: 108,
     height: 154,
     borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.heroCoverBg,
     overflow: 'hidden',
   },
   coverPlaceholder: {
@@ -224,25 +254,21 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     width: 5,
-    backgroundColor: theme.colors.heroCoverAccent,
     opacity: 0.25,
   },
   kicker: {
     ...theme.typography.kicker,
-    color: theme.colors.primaryDark,
     marginBottom: theme.spacing.sm,
   },
   title: {
     fontFamily: theme.fonts.display,
     fontSize: 33,
     lineHeight: 39,
-    color: theme.colors.text,
   },
   author: {
     fontFamily: theme.fonts.medium,
     fontSize: 15,
     lineHeight: 20,
-    color: theme.colors.textMuted,
     marginTop: theme.spacing.sm,
   },
   metaRow: {
@@ -253,9 +279,7 @@ const styles = StyleSheet.create({
   metaCard: {
     flex: 1,
     minHeight: 59,
-    backgroundColor: theme.colors.card,
     borderWidth: 1,
-    borderColor: theme.colors.border,
     borderRadius: theme.radius.sm,
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -263,32 +287,27 @@ const styles = StyleSheet.create({
   },
   metaValue: {
     ...theme.typography.subtitle,
-    color: theme.colors.text,
   },
   metaLabel: {
     fontFamily: theme.fonts.regular,
     fontSize: 11,
     lineHeight: 14,
-    color: theme.colors.textMuted,
     marginTop: 4,
   },
   heading: {
     ...theme.typography.title,
-    color: theme.colors.text,
     marginTop: theme.spacing.lg,
     marginBottom: theme.spacing.sm,
   },
   body: {
     ...theme.typography.bodySm,
     lineHeight: 21,
-    color: theme.colors.textMuted,
   },
   subjectsBlock: {
     marginTop: theme.spacing.lg,
   },
   subjectsKicker: {
     ...theme.typography.kicker,
-    color: theme.colors.textMuted,
     marginBottom: theme.spacing.sm,
   },
   subjects: {
@@ -297,7 +316,6 @@ const styles = StyleSheet.create({
     gap: theme.spacing.sm,
   },
   chip: {
-    backgroundColor: theme.colors.primarySoft,
     borderRadius: theme.radius.pill,
     paddingHorizontal: theme.spacing.smMd,
     paddingVertical: 5,
@@ -305,13 +323,11 @@ const styles = StyleSheet.create({
   chipText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 12,
-    color: theme.colors.primaryDark,
   },
   savedBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: theme.colors.primarySoft,
     borderRadius: 10,
     paddingHorizontal: 12,
     height: 40,
@@ -319,12 +335,9 @@ const styles = StyleSheet.create({
   },
   savedBannerText: {
     ...theme.typography.label,
-    color: theme.colors.primaryDark,
   },
   bottomBar: {
-    backgroundColor: theme.colors.card,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
   },
   bottomInner: {
     paddingHorizontal: theme.spacing.lg,
