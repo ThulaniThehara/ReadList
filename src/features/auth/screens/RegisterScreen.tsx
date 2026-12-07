@@ -10,6 +10,7 @@ import { Button } from '../../../shared/components/Button';
 import { Screen } from '../../../shared/components/Screen';
 import { getErrorMessage } from '../../../shared/utils/getErrorMessage';
 import { theme } from '../../../theme/theme';
+import { useTheme } from '../../../theme/useTheme';
 import { useRegisterMutation } from '../api/authApi';
 import { BrandHeader } from '../components/BrandHeader';
 import { FormInput } from '../components/FormInput';
@@ -20,6 +21,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
 // Registration screen matching Figma "03 · Create account".
 export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
+  const { colors } = useTheme();
   const [register, { isLoading }] = useRegisterMutation();
   const [error, setError] = useState<string | null>(null);
 
@@ -94,8 +96,11 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
         />
 
         {error ? (
-          <View style={styles.errorNotice} accessibilityRole="alert">
-            <Text style={styles.errorNoticeText}>{error}</Text>
+          <View
+            style={[styles.errorNotice, { backgroundColor: colors.errorBg }]}
+            accessibilityRole="alert"
+          >
+            <Text style={[styles.errorNoticeText, { color: colors.error }]}>{error}</Text>
           </View>
         ) : null}
 
@@ -104,20 +109,24 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
         </View>
 
         <View style={styles.altRow}>
-          <Text style={styles.altPrompt}>Already have an account?</Text>
+          <Text style={[styles.altPrompt, { color: colors.textMuted }]}>
+            Already have an account?
+          </Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Log in"
             onPress={() => navigation.navigate('Login')}
             style={({ pressed }) => [styles.altLinkTouch, pressed && styles.pressed]}
           >
-            <Text style={styles.altLink}>Log in</Text>
+            <Text style={[styles.altLink, { color: colors.primaryDark }]}>Log in</Text>
           </Pressable>
         </View>
 
         <View style={styles.footer}>
-          <View style={styles.footerRule} />
-          <Text style={styles.footerCaption}>READLIST   /   YOUR NEXT GOOD READ</Text>
+          <View style={[styles.footerRule, { backgroundColor: colors.border }]} />
+          <Text style={[styles.footerCaption, { color: colors.textMuted }]}>
+            READLIST   /   YOUR NEXT GOOD READ
+          </Text>
         </View>
       </View>
     </Screen>
@@ -130,7 +139,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.lg,
   },
   errorNotice: {
-    backgroundColor: theme.colors.errorBg,
     borderRadius: theme.radius.sm,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -140,7 +148,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.medium,
     fontSize: 13,
     lineHeight: 19,
-    color: theme.colors.error,
   },
   submitWrap: {
     marginTop: theme.spacing.sm,
@@ -153,7 +160,6 @@ const styles = StyleSheet.create({
   },
   altPrompt: {
     ...theme.typography.bodySm,
-    color: theme.colors.textMuted,
   },
   altLinkTouch: {
     minHeight: theme.touchTarget,
@@ -164,7 +170,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.semiBold,
     fontSize: 14,
     lineHeight: 18,
-    color: theme.colors.primaryDark,
   },
   footer: {
     marginTop: 'auto',
@@ -172,12 +177,10 @@ const styles = StyleSheet.create({
   },
   footerRule: {
     height: 1,
-    backgroundColor: theme.colors.border,
     marginBottom: theme.spacing.md,
   },
   footerCaption: {
     ...theme.typography.kicker,
-    color: theme.colors.textMuted,
   },
   pressed: { opacity: 0.7 },
 });
