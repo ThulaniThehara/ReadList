@@ -44,7 +44,7 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
   // to 1 immediately, so a new search never requests "page 3" of a different query.
   const [pageState, setPageState] = useState({ query, page: 1 });
   const page = pageState.query === query ? pageState.page : 1;
-  const setPage = (next: number) => setPageState({ query, page: next });
+  const setPage = useCallback((next: number) => setPageState({ query, page: next }), [query]);
 
   const { data, error, isError, isLoading, isFetching, refetch } = useSearchBooksQuery({ q: query, page });
   const books = useMemo(() => data?.books ?? [], [data?.books]);
@@ -64,7 +64,7 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
     setIsRefreshing(true);
     if (page === 1) void refetch();
     else setPage(1);
-  }, [page, query, refetch]);
+  }, [page, refetch, setPage]);
 
   // The pull spinner only shows while a fetch is running.
   const showRefreshing = isRefreshing && isFetching;
