@@ -10,6 +10,7 @@ import { BrandBar } from '../../../shared/components/BrandBar';
 import { Button } from '../../../shared/components/Button';
 import { Screen } from '../../../shared/components/Screen';
 import { theme } from '../../../theme/theme';
+import { useTheme } from '../../../theme/useTheme';
 import { signIn } from '../authSlice';
 import { BrandHeader } from '../components/BrandHeader';
 import { FormInput } from '../components/FormInput';
@@ -19,6 +20,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
 // Login screen matching Figma "02 · Log in" and "05 · Login error".
 export const LoginScreen: React.FC<Props> = ({ navigation }) => {
+  const { colors } = useTheme();
   const dispatch = useAppDispatch();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -82,34 +84,41 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => navigation.navigate('ForgotPassword')}
           style={({ pressed }) => [styles.forgotWrap, pressed && styles.pressed]}
         >
-          <Text style={styles.forgotText}>Forgot password?</Text>
+          <Text style={[styles.forgotText, { color: colors.primaryDark }]}>Forgot password?</Text>
         </Pressable>
 
         {error ? (
-          <View style={styles.errorNotice} accessibilityRole="alert">
-            <Text style={styles.errorNoticeText}>{error}</Text>
+          <View
+            style={[styles.errorNotice, { backgroundColor: colors.errorBg }]}
+            accessibilityRole="alert"
+          >
+            <Text style={[styles.errorNoticeText, { color: colors.error }]}>{error}</Text>
           </View>
         ) : null}
 
         <Button title="Log in" onPress={handleSubmit(onSubmit)} loading={isLoading} />
 
         <View style={styles.altRow}>
-          <Text style={styles.altPrompt}>New to ReadList?</Text>
+          <Text style={[styles.altPrompt, { color: colors.textMuted }]}>New to ReadList?</Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Create an account"
             onPress={() => navigation.navigate('Register')}
             style={({ pressed }) => [styles.altLinkTouch, pressed && styles.pressed]}
           >
-            <Text style={styles.altLink}>Create an account</Text>
+            <Text style={[styles.altLink, { color: colors.primaryDark }]}>Create an account</Text>
           </Pressable>
         </View>
 
-        <Text style={styles.hint}>Demo account: emilys / emilyspass</Text>
+        <Text style={[styles.hint, { color: colors.textMuted }]}>
+          Demo account: emilys / emilyspass
+        </Text>
 
         <View style={styles.footer}>
-          <View style={styles.footerRule} />
-          <Text style={styles.footerCaption}>READLIST   /   YOUR NEXT GOOD READ</Text>
+          <View style={[styles.footerRule, { backgroundColor: colors.border }]} />
+          <Text style={[styles.footerCaption, { color: colors.textMuted }]}>
+            READLIST   /   YOUR NEXT GOOD READ
+          </Text>
         </View>
       </View>
     </Screen>
@@ -130,10 +139,8 @@ const styles = StyleSheet.create({
   },
   forgotText: {
     ...theme.typography.label,
-    color: theme.colors.primaryDark,
   },
   errorNotice: {
-    backgroundColor: theme.colors.errorBg,
     borderRadius: theme.radius.sm,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -143,7 +150,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.medium,
     fontSize: 13,
     lineHeight: 19,
-    color: theme.colors.error,
   },
   altRow: {
     flexDirection: 'row',
@@ -153,7 +159,6 @@ const styles = StyleSheet.create({
   },
   altPrompt: {
     ...theme.typography.bodySm,
-    color: theme.colors.textMuted,
   },
   altLinkTouch: {
     minHeight: theme.touchTarget,
@@ -164,11 +169,9 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.semiBold,
     fontSize: 14,
     lineHeight: 18,
-    color: theme.colors.primaryDark,
   },
   hint: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
     textAlign: 'center',
     marginTop: theme.spacing.xs,
   },
@@ -178,12 +181,10 @@ const styles = StyleSheet.create({
   },
   footerRule: {
     height: 1,
-    backgroundColor: theme.colors.border,
     marginBottom: theme.spacing.md,
   },
   footerCaption: {
     ...theme.typography.kicker,
-    color: theme.colors.textMuted,
   },
   pressed: { opacity: 0.7 },
 });
