@@ -7,6 +7,8 @@ import {
   type FavouritesState,
 } from '../features/favourites/favouritesSlice';
 import { saveFavourites } from '../features/favourites/favouritesStorage';
+import { setThemeMode, toggleThemeMode, type ThemeState } from '../theme/themeSlice';
+import { saveThemeMode } from '../theme/themeStorage';
 
 export const listenerMiddleware = createListenerMiddleware();
 
@@ -18,5 +20,14 @@ listenerMiddleware.startListening({
     const { favourites } = api.getState() as { favourites: FavouritesState };
     if (!favourites.hydrated) return;
     await saveFavourites(favourites.items);
+  },
+});
+
+// Persist the user's light/dark theme preference whenever they change it in Settings.
+listenerMiddleware.startListening({
+  matcher: isAnyOf(setThemeMode, toggleThemeMode),
+  effect: async (_action, api) => {
+    const { theme } = api.getState() as { theme: ThemeState };
+    await saveThemeMode(theme.mode);
   },
 });
