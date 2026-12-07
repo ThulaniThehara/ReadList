@@ -6,9 +6,9 @@ import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { restoreSession } from '../features/auth/authSlice';
 import { BookDetailsScreen } from '../features/books/screens/BookDetailsScreen';
 import { LoadingView } from '../shared/components/LoadingView';
+import { theme } from '../theme/theme';
 import { AuthNavigator } from './AuthNavigator';
 import { MainTabs } from './MainTabs';
-import { theme } from '../theme/theme';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -24,31 +24,24 @@ export const RootNavigator: React.FC = () => {
   }, [dispatch]);
 
   if (status === 'loading') {
-    return <LoadingView message="Loading..." />;
+    return <LoadingView message="Opening the reading room…" />;
   }
 
   return (
     <NavigationContainer>
       <Stack.Navigator
         screenOptions={{
-          headerTintColor: theme.colors.primary,
-          headerTitleStyle: { color: theme.colors.text },
-          headerStyle: { backgroundColor: theme.colors.background },
-          headerShadowVisible: false,
+          headerShown: false,
           contentStyle: { backgroundColor: theme.colors.background },
         }}
       >
         {token ? (
           <>
-            <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
-            <Stack.Screen
-              name="BookDetails"
-              component={BookDetailsScreen}
-              options={{ title: 'Book Details' }}
-            />
+            <Stack.Screen name="Main" component={MainTabs} />
+            <Stack.Screen name="BookDetails" component={BookDetailsScreen} />
           </>
         ) : (
-          <Stack.Screen name="Auth" component={AuthNavigator} options={{ headerShown: false }} />
+          <Stack.Screen name="Auth" component={AuthNavigator} />
         )}
       </Stack.Navigator>
     </NavigationContainer>
