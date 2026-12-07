@@ -14,6 +14,17 @@ import { Provider } from 'react-redux';
 import { store } from './src/app/store';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { LoadingView } from './src/shared/components/LoadingView';
+import { useTheme } from './src/theme/useTheme';
+
+function AppShell() {
+  const { mode } = useTheme();
+  return (
+    <>
+      <RootNavigator />
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+    </>
+  );
+}
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
@@ -30,8 +41,7 @@ export default function App() {
 
   return (
     <Provider store={store}>
-      <RootNavigator />
-      <StatusBar style="dark" />
+      <AppShell />
     </Provider>
   );
 }
