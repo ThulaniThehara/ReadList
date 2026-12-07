@@ -1,31 +1,61 @@
-// Single source of truth for "The reading room" design system (colours, typography, spacing, sizes).
-export const theme = {
-  colors: {
-    primary: '#5D5FEF',
-    primaryDark: '#3E3FA5',
-    primarySoft: '#ECEBFD',
-    onPrimary: '#FFFFFF',
-    background: '#FAF8F4',
-    card: '#FFFFFF',
-    surface: '#ECEBFD',
-    text: '#231D30',
-    textMuted: '#625A6E',
-    error: '#9F233D',
-    errorBg: '#FBE8EC',
-    blush: '#FCDDEC',
-    favourite: '#9F233D',
-    border: '#E8E0EB',
-    heroDark: '#211737',
-    heroKicker: '#D6CAF8',
-    heroSubtext: '#D9D0E9',
-    heroCoverBg: '#241642',
-    heroCoverAccent: '#D6C5FF',
-    disabledBg: '#EAE6EF',
-    disabledText: '#625A6E',
-    skeletonPrimary: '#E8E2F0',
-    skeletonSecondary: '#EFEAF3',
-    transparent: 'transparent',
-  },
+// Single source of truth for "The reading room" design system (light and dark palettes).
+export type ThemeMode = 'light' | 'dark';
+
+export const lightColors = {
+  primary: '#5D5FEF',
+  primaryDark: '#3E3FA5',
+  primarySoft: '#ECEBFD',
+  onPrimary: '#FFFFFF',
+  background: '#FAF8F4',
+  card: '#FFFFFF',
+  surface: '#ECEBFD',
+  text: '#231D30',
+  textMuted: '#625A6E',
+  error: '#9F233D',
+  errorBg: '#FBE8EC',
+  blush: '#FCDDEC',
+  favourite: '#9F233D',
+  border: '#E8E0EB',
+  heroDark: '#211737',
+  heroKicker: '#D6CAF8',
+  heroSubtext: '#D9D0E9',
+  heroCoverBg: '#241642',
+  heroCoverAccent: '#D6C5FF',
+  disabledBg: '#EAE6EF',
+  disabledText: '#625A6E',
+  skeletonPrimary: '#E8E2F0',
+  skeletonSecondary: '#EFEAF3',
+  transparent: 'transparent',
+};
+
+export const darkColors: typeof lightColors = {
+  primary: '#7375F5',
+  primaryDark: '#B8B4FF',
+  primarySoft: '#2A2342',
+  onPrimary: '#FFFFFF',
+  background: '#14101F',
+  card: '#1E182D',
+  surface: '#2A2342',
+  text: '#F5F2EB',
+  textMuted: '#ACA3BC',
+  error: '#FF8CA1',
+  errorBg: '#381926',
+  blush: '#431E31',
+  favourite: '#FF7A99',
+  border: '#2E2740',
+  heroDark: '#231A3D',
+  heroKicker: '#D6CAF8',
+  heroSubtext: '#D9D0E9',
+  heroCoverBg: '#2C204A',
+  heroCoverAccent: '#D6C5FF',
+  disabledBg: '#2A2438',
+  disabledText: '#847B96',
+  skeletonPrimary: '#2A233D',
+  skeletonSecondary: '#231D34',
+  transparent: 'transparent',
+};
+
+const baseTheme = {
   fonts: {
     display: 'Fraunces_400Regular',
     displayItalic: 'Fraunces_400Regular_Italic',
@@ -137,3 +167,13 @@ export const theme = {
     },
   },
 };
+
+export const lightTheme = { ...baseTheme, mode: 'light' as ThemeMode, colors: lightColors };
+export const darkTheme = { ...baseTheme, mode: 'dark' as ThemeMode, colors: darkColors };
+
+export type AppTheme = typeof lightTheme;
+
+export const getTheme = (mode: ThemeMode): AppTheme => (mode === 'dark' ? darkTheme : lightTheme);
+
+// Default export kept for static spacing/size references and backwards compatibility.
+export const theme = lightTheme;
