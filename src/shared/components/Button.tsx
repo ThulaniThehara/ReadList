@@ -2,6 +2,7 @@ import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
 import { theme } from '../../theme/theme';
+import { useTheme } from '../../theme/useTheme';
 
 interface ButtonProps {
   title: string;
@@ -19,6 +20,7 @@ export const Button: React.FC<ButtonProps> = ({
   disabled = false,
   variant = 'primary',
 }) => {
+  const { colors } = useTheme();
   const isPrimary = variant === 'primary';
   const inactive = disabled || loading;
 
@@ -30,19 +32,29 @@ export const Button: React.FC<ButtonProps> = ({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        disabled ? styles.disabled : isPrimary ? styles.primary : styles.secondary,
+        disabled
+          ? { backgroundColor: colors.disabledBg }
+          : isPrimary
+            ? { backgroundColor: colors.primary }
+            : { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
         pressed && !inactive && styles.pressed,
       ]}
     >
       {loading ? (
         <ActivityIndicator
-          color={disabled ? theme.colors.disabledText : isPrimary ? theme.colors.onPrimary : theme.colors.primaryDark}
+          color={disabled ? colors.disabledText : isPrimary ? colors.onPrimary : colors.primaryDark}
         />
       ) : (
         <Text
           style={[
             styles.label,
-            disabled ? styles.disabledLabel : !isPrimary && styles.secondaryLabel,
+            {
+              color: disabled
+                ? colors.disabledText
+                : isPrimary
+                  ? colors.onPrimary
+                  : colors.text,
+            },
           ]}
         >
           {title}
@@ -60,26 +72,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primary: {
-    backgroundColor: theme.colors.primary,
-  },
-  secondary: {
-    backgroundColor: theme.colors.card,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  disabled: {
-    backgroundColor: theme.colors.disabledBg,
-  },
   pressed: { opacity: 0.85 },
   label: {
     ...theme.typography.subtitle,
-    color: theme.colors.onPrimary,
-  },
-  secondaryLabel: {
-    color: theme.colors.text,
-  },
-  disabledLabel: {
-    color: theme.colors.disabledText,
   },
 });
