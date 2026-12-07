@@ -10,6 +10,7 @@ import { BrandBar } from '../../../shared/components/BrandBar';
 import { Button } from '../../../shared/components/Button';
 import { Screen } from '../../../shared/components/Screen';
 import { theme } from '../../../theme/theme';
+import { useTheme } from '../../../theme/useTheme';
 import { BrandHeader } from '../components/BrandHeader';
 import { FormInput } from '../components/FormInput';
 
@@ -23,6 +24,7 @@ type ResetValues = z.infer<typeof resetSchema>;
 
 // Password reset flow matching Figma "04 · Reset password" and "18 · Reset requested".
 export const ForgotPasswordScreen: React.FC<Props> = ({ navigation }) => {
+  const { colors } = useTheme();
   const [submitted, setSubmitted] = useState(false);
 
   const { control, handleSubmit } = useForm<ResetValues>({
@@ -76,22 +78,26 @@ export const ForgotPasswordScreen: React.FC<Props> = ({ navigation }) => {
             </View>
 
             <View style={styles.altRow}>
-              <Text style={styles.altPrompt}>Remembered your password?</Text>
+              <Text style={[styles.altPrompt, { color: colors.textMuted }]}>
+                Remembered your password?
+              </Text>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Log in"
                 onPress={() => navigation.navigate('Login')}
                 style={({ pressed }) => [styles.altLinkTouch, pressed && styles.pressed]}
               >
-                <Text style={styles.altLink}>Log in</Text>
+                <Text style={[styles.altLink, { color: colors.primaryDark }]}>Log in</Text>
               </Pressable>
             </View>
           </>
         )}
 
         <View style={styles.footer}>
-          <View style={styles.footerRule} />
-          <Text style={styles.footerCaption}>READLIST   /   YOUR NEXT GOOD READ</Text>
+          <View style={[styles.footerRule, { backgroundColor: colors.border }]} />
+          <Text style={[styles.footerCaption, { color: colors.textMuted }]}>
+            READLIST   /   YOUR NEXT GOOD READ
+          </Text>
         </View>
       </View>
     </Screen>
@@ -114,7 +120,6 @@ const styles = StyleSheet.create({
   },
   altPrompt: {
     ...theme.typography.bodySm,
-    color: theme.colors.textMuted,
   },
   altLinkTouch: {
     minHeight: theme.touchTarget,
@@ -125,7 +130,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.semiBold,
     fontSize: 14,
     lineHeight: 18,
-    color: theme.colors.primaryDark,
   },
   footer: {
     marginTop: 'auto',
@@ -133,12 +137,10 @@ const styles = StyleSheet.create({
   },
   footerRule: {
     height: 1,
-    backgroundColor: theme.colors.border,
     marginBottom: theme.spacing.md,
   },
   footerCaption: {
     ...theme.typography.kicker,
-    color: theme.colors.textMuted,
   },
   pressed: { opacity: 0.7 },
 });
