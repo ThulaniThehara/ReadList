@@ -9,7 +9,7 @@ interface SearchBarProps {
   onChangeText: (text: string) => void;
 }
 
-// Search field with a clear button. Debouncing is done by the screen with useDebounce.
+// Quiet editorial search input matching Figma form-field styling. Debouncing is done by HomeScreen.
 export const SearchBar: React.FC<SearchBarProps> = ({ value, onChangeText }) => {
   return (
     <View style={styles.container}>
@@ -45,17 +45,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: theme.touchTarget,
     backgroundColor: theme.colors.card,
-    borderRadius: theme.radius.lg,
-    ...theme.shadows.card,
-    paddingLeft: theme.spacing.md,
-    marginHorizontal: theme.spacing.md,
-    marginBottom: theme.spacing.md,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    paddingLeft: 14,
+    marginHorizontal: theme.spacing.lg,
+    marginBottom: theme.spacing.smMd,
   },
   input: {
     flex: 1,
-    ...theme.typography.body,
+    ...theme.typography.bodySm,
     color: theme.colors.text,
-    marginLeft: theme.spacing.sm,
+    marginLeft: 10,
     minHeight: theme.touchTarget,
   },
   clear: {
