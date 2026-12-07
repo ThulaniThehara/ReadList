@@ -7,6 +7,7 @@ import { HomeScreen } from '../features/books/screens/HomeScreen';
 import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
 import { ProfileScreen } from '../features/profile/screens/ProfileScreen';
 import { theme } from '../theme/theme';
+import { useTheme } from '../theme/useTheme';
 import type { MainTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -17,19 +18,24 @@ const TAB_ICONS: Record<keyof MainTabParamList, keyof typeof Feather.glyphMap> =
   Profile: 'user',
 };
 
-// Main app: bottom tabs matching Figma "04 / TAB BAR" with Lavender active pill and Feather icons.
+// Main app: bottom tabs matching Figma "04 / TAB BAR" with active pill and Feather icons.
 export const MainTabs: React.FC = () => {
+  const { colors } = useTheme();
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: theme.colors.primaryDark,
-        tabBarInactiveTintColor: theme.colors.textMuted,
+        tabBarActiveTintColor: colors.primaryDark,
+        tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: styles.tabLabel,
         tabBarItemStyle: styles.tabItem,
-        tabBarStyle: styles.tabBar,
+        tabBarStyle: [
+          styles.tabBar,
+          { backgroundColor: colors.card, borderTopColor: colors.border },
+        ],
         tabBarIcon: ({ color, focused }) => (
-          <View style={[styles.pill, focused && styles.pillActive]}>
+          <View style={[styles.pill, focused && { backgroundColor: colors.primarySoft }]}>
             <Feather name={TAB_ICONS[route.name]} size={theme.sizes.icon.md} color={color} />
           </View>
         ),
@@ -44,9 +50,7 @@ export const MainTabs: React.FC = () => {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: theme.colors.card,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
     height: 68,
     paddingTop: 6,
     paddingBottom: 8,
@@ -65,8 +69,5 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  pillActive: {
-    backgroundColor: theme.colors.primarySoft,
   },
 });
