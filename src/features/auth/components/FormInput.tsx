@@ -4,6 +4,7 @@ import { Controller, type Control, type FieldValues, type Path } from 'react-hoo
 import { Pressable, StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
 
 import { theme } from '../../../theme/theme';
+import { useTheme } from '../../../theme/useTheme';
 
 interface FormInputProps<T extends FieldValues> extends Omit<TextInputProps, 'value'> {
   control: Control<T>;
@@ -13,8 +14,8 @@ interface FormInputProps<T extends FieldValues> extends Omit<TextInputProps, 'va
   hasExternalError?: boolean;
 }
 
-// Labelled form field matching Figma "02 / FORM FIELD": leading Feather icon, 50dp white surface,
-// optional password visibility toggle, and crimson error border + inline message.
+// Labelled form field matching Figma "02 / FORM FIELD": leading Feather icon, 50dp input surface,
+// optional password visibility toggle, and error border + inline message.
 export function FormInput<T extends FieldValues>({
   control,
   name,
@@ -24,6 +25,7 @@ export function FormInput<T extends FieldValues>({
   secureTextEntry,
   ...inputProps
 }: FormInputProps<T>) {
+  const { colors } = useTheme();
   const [hidden, setHidden] = useState(true);
   const isPassword = Boolean(secureTextEntry);
 
@@ -35,13 +37,21 @@ export function FormInput<T extends FieldValues>({
         const isInvalid = Boolean(error) || hasExternalError;
         return (
           <View style={styles.wrapper}>
-            <Text style={styles.label}>{label}</Text>
-            <View style={[styles.surface, isInvalid && styles.surfaceError]}>
+            <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
+            <View
+              style={[
+                styles.surface,
+                {
+                  backgroundColor: colors.card,
+                  borderColor: isInvalid ? colors.error : colors.border,
+                },
+              ]}
+            >
               {icon ? (
                 <Feather
                   name={icon}
                   size={theme.sizes.icon.sm}
-                  color={isInvalid ? theme.colors.error : theme.colors.textMuted}
+                  color={isInvalid ? colors.error : colors.textMuted}
                   style={styles.leadingIcon}
                 />
               ) : null}
@@ -52,8 +62,8 @@ export function FormInput<T extends FieldValues>({
                 onChangeText={onChange}
                 onBlur={onBlur}
                 secureTextEntry={isPassword && hidden}
-                placeholderTextColor={theme.colors.textMuted}
-                style={[styles.input, isPassword && styles.inputWithEye]}
+                placeholderTextColor={colors.textMuted}
+                style={[styles.input, { color: colors.text }, isPassword && styles.inputWithEye]}
               />
               {isPassword ? (
                 <Pressable
@@ -65,12 +75,12 @@ export function FormInput<T extends FieldValues>({
                   <Feather
                     name={hidden ? 'eye' : 'eye-off'}
                     size={theme.sizes.icon.sm}
-                    color={theme.colors.textMuted}
+                    color={colors.textMuted}
                   />
                 </Pressable>
               ) : null}
             </View>
-            {error ? <Text style={styles.error}>{error.message}</Text> : null}
+            {error ? <Text style={[styles.error, { color: colors.error }]}>{error.message}</Text> : null}
           </View>
         );
       }}
@@ -82,7 +92,6 @@ const styles = StyleSheet.create({
   wrapper: { marginBottom: theme.spacing.md },
   label: {
     ...theme.typography.label,
-    color: theme.colors.text,
     marginBottom: 6,
   },
   surface: {
@@ -90,13 +99,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: theme.sizes.inputHeight,
     borderWidth: 1,
-    borderColor: theme.colors.border,
     borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.card,
     paddingLeft: 14,
-  },
-  surfaceError: {
-    borderColor: theme.colors.error,
   },
   leadingIcon: {
     marginRight: 11,
@@ -106,7 +110,6 @@ const styles = StyleSheet.create({
     minHeight: theme.touchTarget,
     paddingRight: theme.spacing.md,
     ...theme.typography.bodySm,
-    color: theme.colors.text,
   },
   inputWithEye: {
     paddingRight: 0,
@@ -119,7 +122,6 @@ const styles = StyleSheet.create({
   },
   error: {
     ...theme.typography.caption,
-    color: theme.colors.error,
     marginTop: 6,
   },
 });
