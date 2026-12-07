@@ -21,6 +21,7 @@ import { DEFAULT_QUERY, END_REACHED_THRESHOLD } from '../../../shared/constants/
 import { useDebounce } from '../../../shared/hooks/useDebounce';
 import { getErrorMessage } from '../../../shared/utils/getErrorMessage';
 import { theme } from '../../../theme/theme';
+import { useTheme } from '../../../theme/useTheme';
 import { useSearchBooksQuery } from '../api/booksApi';
 import { BookCard } from '../components/BookCard';
 import { BookRowSkeleton } from '../components/BookRowSkeleton';
@@ -29,6 +30,7 @@ import { SearchBar } from '../components/SearchBar';
 import type { BookSummary } from '../types';
 
 export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation }) => {
+  const { colors } = useTheme();
   const user = useAppSelector((state) => state.auth.user);
 
   // Responsive grid: one column on phones, two on wide screens (tablets, landscape).
@@ -91,9 +93,11 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
 
   const editorialIntro = (
     <View style={styles.intro}>
-      <Text style={styles.kicker}>{kickerText}</Text>
-      <Text style={styles.heroTitle}>A good book awaits.</Text>
-      <Text style={styles.heroSubtitle}>Find your next favourite, one page at a time.</Text>
+      <Text style={[styles.kicker, { color: colors.primaryDark }]}>{kickerText}</Text>
+      <Text style={[styles.heroTitle, { color: colors.text }]}>A good book awaits.</Text>
+      <Text style={[styles.heroSubtitle, { color: colors.textMuted }]}>
+        Find your next favourite, one page at a time.
+      </Text>
     </View>
   );
 
@@ -150,23 +154,27 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
             <RefreshControl
               refreshing={showRefreshing}
               onRefresh={refresh}
-              tintColor={theme.colors.primary}
-              colors={[theme.colors.primary]}
+              tintColor={colors.primary}
+              colors={[colors.primary]}
             />
           }
           ListHeaderComponent={
             <View style={styles.listHeader}>
               {showRefreshing ? (
                 // Figma "12 · Refreshing" banner while keeping existing rows visible.
-                <View style={styles.statusBanner}>
-                  <Feather name="refresh-cw" size={16} color={theme.colors.primaryDark} />
-                  <Text style={styles.statusBannerText}>Refreshing your books…</Text>
+                <View style={[styles.statusBanner, { backgroundColor: colors.primarySoft }]}>
+                  <Feather name="refresh-cw" size={16} color={colors.primaryDark} />
+                  <Text style={[styles.statusBannerText, { color: colors.primaryDark }]}>
+                    Refreshing your books…
+                  </Text>
                 </View>
               ) : null}
 
-              <Text style={styles.kicker}>{kickerText}</Text>
-              <Text style={styles.heroTitle}>A good book awaits.</Text>
-              <Text style={styles.heroSubtitle}>Find your next favourite, one page at a time.</Text>
+              <Text style={[styles.kicker, { color: colors.primaryDark }]}>{kickerText}</Text>
+              <Text style={[styles.heroTitle, { color: colors.text }]}>A good book awaits.</Text>
+              <Text style={[styles.heroSubtitle, { color: colors.textMuted }]}>
+                Find your next favourite, one page at a time.
+              </Text>
 
               {featuredBook ? (
                 <EditorsPickCard book={featuredBook} onPress={openDetails} />
@@ -174,10 +182,12 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
                 <View style={styles.headerSpacer} />
               )}
 
-              <Text style={styles.sectionTitle}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>
                 {trimmedSearch ? 'Search results' : 'Browse all books'}
               </Text>
-              <Text style={styles.sectionSubtitle}>Scroll to discover more</Text>
+              <Text style={[styles.sectionSubtitle, { color: colors.textMuted }]}>
+                Scroll to discover more
+              </Text>
             </View>
           }
           ListEmptyComponent={
@@ -191,34 +201,45 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
             isFetching && page > 1 ? (
               // Figma "13 · Loading more" infinite scroll indicator.
               <View style={styles.footerBlock}>
-                <View style={styles.statusBanner}>
-                  <ActivityIndicator size="small" color={theme.colors.primaryDark} />
-                  <Text style={styles.statusBannerText}>Loading more books…</Text>
+                <View style={[styles.statusBanner, { backgroundColor: colors.primarySoft }]}>
+                  <ActivityIndicator size="small" color={colors.primaryDark} />
+                  <Text style={[styles.statusBannerText, { color: colors.primaryDark }]}>
+                    Loading more books…
+                  </Text>
                 </View>
-                <Text style={styles.footerCaption}>
+                <Text style={[styles.footerCaption, { color: colors.textMuted }]}>
                   You can keep browsing the books already loaded.
                 </Text>
               </View>
             ) : isError ? (
               // Figma "14 · Page error": keep loaded books visible and let the user retry.
-              <View style={styles.pageErrorCard} accessibilityRole="alert">
+              <View
+                style={[styles.pageErrorCard, { backgroundColor: colors.errorBg }]}
+                accessibilityRole="alert"
+              >
                 <View style={styles.pageErrorRow}>
                   <Feather
                     name="alert-circle"
                     size={18}
-                    color={theme.colors.error}
+                    color={colors.error}
                     style={styles.pageErrorIcon}
                   />
                   <View style={styles.pageErrorText}>
-                    <Text style={styles.pageErrorTitle}>Couldn’t load more books</Text>
-                    <Text style={styles.pageErrorSub}>The books above are still available.</Text>
+                    <Text style={[styles.pageErrorTitle, { color: colors.error }]}>
+                      Couldn’t load more books
+                    </Text>
+                    <Text style={[styles.pageErrorSub, { color: colors.error }]}>
+                      The books above are still available.
+                    </Text>
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel="Try again"
                       onPress={refetch}
                       style={({ pressed }) => [styles.pageErrorAction, pressed && styles.pressed]}
                     >
-                      <Text style={styles.pageErrorActionText}>Try again</Text>
+                      <Text style={[styles.pageErrorActionText, { color: colors.error }]}>
+                        Try again
+                      </Text>
                     </Pressable>
                   </View>
                 </View>
@@ -226,11 +247,13 @@ export const HomeScreen: React.FC<MainTabScreenProps<'Home'>> = ({ navigation })
             ) : !hasMore && books.length > 0 ? (
               // Figma "15 · End of list".
               <View style={styles.footerBlock}>
-                <View style={styles.statusBanner}>
-                  <Feather name="check" size={17} color={theme.colors.primaryDark} />
-                  <Text style={styles.statusBannerText}>You’re all caught up</Text>
+                <View style={[styles.statusBanner, { backgroundColor: colors.primarySoft }]}>
+                  <Feather name="check" size={17} color={colors.primaryDark} />
+                  <Text style={[styles.statusBannerText, { color: colors.primaryDark }]}>
+                    You’re all caught up
+                  </Text>
                 </View>
-                <Text style={styles.footerCaption}>
+                <Text style={[styles.footerCaption, { color: colors.textMuted }]}>
                   You’ve reached the end of this collection.
                 </Text>
               </View>
@@ -260,27 +283,22 @@ const styles = StyleSheet.create({
   },
   kicker: {
     ...theme.typography.kicker,
-    color: theme.colors.primaryDark,
     marginBottom: theme.spacing.sm,
   },
   heroTitle: {
     ...theme.typography.display,
-    color: theme.colors.text,
   },
   heroSubtitle: {
     ...theme.typography.bodySm,
-    color: theme.colors.textMuted,
     marginTop: 6,
   },
   sectionTitle: {
     ...theme.typography.sectionTitle,
-    color: theme.colors.text,
   },
   sectionSubtitle: {
     fontFamily: theme.fonts.regular,
     fontSize: 13,
     lineHeight: 17,
-    color: theme.colors.textMuted,
     marginTop: 4,
   },
   listContent: {
@@ -301,7 +319,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: theme.colors.primarySoft,
     borderRadius: 10,
     paddingHorizontal: 12,
     height: 40,
@@ -309,16 +326,13 @@ const styles = StyleSheet.create({
   },
   statusBannerText: {
     ...theme.typography.label,
-    color: theme.colors.primaryDark,
   },
   footerCaption: {
     ...theme.typography.caption,
-    color: theme.colors.textMuted,
   },
   pageErrorCard: {
     marginHorizontal: theme.spacing.xs,
     marginTop: theme.spacing.smMd,
-    backgroundColor: theme.colors.errorBg,
     borderRadius: theme.radius.md,
     padding: 14,
   },
@@ -337,13 +351,11 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.semiBold,
     fontSize: 14,
     lineHeight: 18,
-    color: theme.colors.error,
   },
   pageErrorSub: {
     fontFamily: theme.fonts.regular,
     fontSize: 13,
     lineHeight: 18,
-    color: theme.colors.error,
     marginTop: 3,
   },
   pageErrorAction: {
@@ -357,7 +369,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.semiBold,
     fontSize: 14,
     lineHeight: 18,
-    color: theme.colors.error,
   },
   pressed: { opacity: 0.7 },
 });
