@@ -8,16 +8,15 @@ import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import type { BookSummary } from '../types';
 import { getCoverUrl } from '../utils/cover';
 
-// Fixed height + bottom gap = the exact row height the list uses for getItemLayout.
 export const BOOK_CARD_HEIGHT = theme.sizes.bookCardHeight;
-export const BOOK_CARD_ROW_HEIGHT = BOOK_CARD_HEIGHT + theme.spacing.sm;
+export const BOOK_CARD_ROW_HEIGHT = BOOK_CARD_HEIGHT + 10;
 
 interface BookCardProps {
   book: BookSummary;
   onPress: (bookId: string) => void;
 }
 
-// One book in the list: cover (or icon), title, authors, year and a favourite button.
+// Book row matching Figma "REUSABLE / BOOK ROW": 58x83 cover, title, author, year tag, and circular save toggle.
 // The favourite button is a sibling of the tappable area so the two presses never nest.
 function BookCardComponent({ book, onPress }: BookCardProps) {
   const coverUrl = getCoverUrl(book.coverId, 'M');
@@ -43,7 +42,8 @@ function BookCardComponent({ book, onPress }: BookCardProps) {
           />
         ) : (
           <View style={[styles.cover, styles.coverPlaceholder]}>
-            <Feather name="book" size={theme.sizes.icon.md} color={theme.colors.primary} />
+            <View style={styles.coverSpine} />
+            <Feather name="book" size={theme.sizes.icon.md} color={theme.colors.heroCoverAccent} />
           </View>
         )}
         <View style={styles.text}>
@@ -54,9 +54,7 @@ function BookCardComponent({ book, onPress }: BookCardProps) {
             {authors}
           </Text>
           {book.firstPublishYear ? (
-            <View style={styles.yearChip}>
-              <Text style={styles.yearText}>{book.firstPublishYear}</Text>
-            </View>
+            <Text style={styles.yearText}>{book.firstPublishYear}</Text>
           ) : null}
         </View>
       </Pressable>
@@ -74,36 +72,61 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: BOOK_CARD_HEIGHT,
     backgroundColor: theme.colors.card,
-    borderRadius: theme.radius.lg,
-    paddingRight: theme.spacing.xs,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    paddingRight: theme.spacing.sm,
     overflow: 'hidden',
-    ...theme.shadows.card,
   },
   content: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     height: '100%',
-    padding: theme.spacing.sm,
+    paddingVertical: 7,
+    paddingLeft: theme.spacing.sm,
+    paddingRight: theme.spacing.xs,
   },
-  pressed: { opacity: 0.7 },
+  pressed: { opacity: 0.75 },
   cover: {
     width: theme.sizes.thumb.width,
     height: theme.sizes.thumb.height,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.primarySoft,
+    borderRadius: theme.radius.xs,
+    backgroundColor: theme.colors.heroCoverBg,
+    overflow: 'hidden',
   },
-  coverPlaceholder: { alignItems: 'center', justifyContent: 'center' },
-  text: { flex: 1, marginLeft: theme.spacing.md },
-  title: { ...theme.typography.subtitle, color: theme.colors.text },
-  authors: { ...theme.typography.caption, color: theme.colors.textMuted, marginTop: theme.spacing.xs },
-  yearChip: {
-    alignSelf: 'flex-start',
-    backgroundColor: theme.colors.primarySoft,
-    borderRadius: theme.radius.pill,
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: 2,
-    marginTop: theme.spacing.xs,
+  coverPlaceholder: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  yearText: { ...theme.typography.caption, color: theme.colors.primary, fontWeight: '600' },
+  coverSpine: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 3,
+    backgroundColor: theme.colors.heroCoverAccent,
+    opacity: 0.25,
+  },
+  text: {
+    flex: 1,
+    marginLeft: theme.spacing.smMd,
+    justifyContent: 'center',
+  },
+  title: {
+    ...theme.typography.cardTitle,
+    color: theme.colors.text,
+  },
+  authors: {
+    ...theme.typography.caption,
+    color: theme.colors.textMuted,
+    marginTop: 5,
+  },
+  yearText: {
+    fontFamily: theme.fonts.semiBold,
+    fontSize: 11,
+    lineHeight: 14,
+    color: theme.colors.primaryDark,
+    marginTop: 4,
+  },
 });
