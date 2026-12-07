@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { theme } from '../../../theme/theme';
+import { useTheme } from '../../../theme/useTheme';
 import type { BookSummary } from '../../books/types';
 import { selectIsFavourite, toggleFavourite } from '../favouritesSlice';
 
@@ -13,6 +14,7 @@ interface FavouriteButtonProps {
 
 // Save toggle matching Figma "03 / SAVE TOGGLE" (48dp touch target, 44dp circular pill).
 export const FavouriteButton: React.FC<FavouriteButtonProps> = ({ book }) => {
+  const { colors } = useTheme();
   const dispatch = useAppDispatch();
   const isFavourite = useAppSelector((state) => selectIsFavourite(state, book.id));
 
@@ -24,11 +26,18 @@ export const FavouriteButton: React.FC<FavouriteButtonProps> = ({ book }) => {
       onPress={() => dispatch(toggleFavourite(book))}
       style={({ pressed }) => [styles.touchTarget, pressed && styles.pressed]}
     >
-      <View style={[styles.circle, isFavourite ? styles.circleSaved : styles.circleDefault]}>
+      <View
+        style={[
+          styles.circle,
+          isFavourite
+            ? { backgroundColor: colors.blush }
+            : { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+        ]}
+      >
         <Feather
           name="heart"
           size={theme.sizes.icon.md}
-          color={isFavourite ? theme.colors.favourite : theme.colors.text}
+          color={isFavourite ? colors.favourite : colors.text}
         />
       </View>
     </Pressable>
@@ -48,14 +57,6 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  circleDefault: {
-    backgroundColor: theme.colors.card,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  circleSaved: {
-    backgroundColor: theme.colors.blush,
   },
   pressed: { opacity: 0.75 },
 });
