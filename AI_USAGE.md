@@ -1,47 +1,49 @@
 # AI Usage
 
-IN3210 Assignment 2. I used **Claude Code** (an AI coding assistant) while building ReadList. This file says what I used it for and where I changed or corrected its output.
+IN3210 Assignment 2. I used AI coding assistants (**Claude Code** and **Antigravity**) while building ReadList. This file documents what I used AI for and concrete cases where I inspected, corrected, or changed its output.
 
 ## What I used AI for
 
-- Planning the phases and the feature-based folder structure.
-- Writing first versions of code: the Redux store, RTK Query APIs (auth and books), navigation, screens and shared components.
-- Writing tests (schemas, favourites, mappers, pagination merge, and component tests).
-- Fixing lint, type and dependency problems, and tidying the theme and layout.
-- Drafting the README and this file.
+- Planning the development phases and feature-based folder structure.
+- Scaffolding initial implementations of the Redux store, RTK Query APIs (auth and books), React Navigation setup, screens, and shared components.
+- Translating my Figma "The reading room" design system (`Fraunces` + `Inter`, editorial cards, skeletons, and states) into React Native StyleSheet tokens and components.
+- Implementing the Dark Mode + Settings bonus feature (`themeSlice`, `themeStorage`, `useTheme`, and dark palette).
+- Writing unit and React Native Testing Library component tests, and keeping lint/typecheck clean.
+- Drafting documentation (`README.md`, `AI_USAGE.md`, `docs/DEMO_SCRIPT.md`).
 
-I ran lint, the TypeScript check and the tests after each phase, and I made one commit per file change.
+I ran ESLint, TypeScript (`tsc --noEmit`), and Jest after changes, and committed each file modification individually.
 
 ## Cases where AI output was corrected or changed
 
 ### 1. Registration that could not log in
-- **What the AI built:** registration exactly as planned, calling DummyJSON `POST /users/add` and redirecting to Login.
-- **Problem:** I registered an account and then signed in with it, and got "Invalid credentials". DummyJSON never stores users created by `/users/add`, so those logins can never work.
-- **What I changed:** the app now also saves the registered account on the device in SecureStore (`localAccounts.ts`). The `signIn` thunk checks local accounts first and then DummyJSON, and `restoreSession` understands the `local-<id>` token. I also added a "username already taken" check and tests.
-- **Trade-off I accepted:** the password is stored unhashed (inside SecureStore). That is fine for a demo but not for a real app.
+- **What the AI built:** registration calling DummyJSON `POST /users/add` and redirecting to Login.
+- **Problem:** after registering an account and trying to log in with it, DummyJSON returned "Invalid credentials" because `/users/add` is simulated and never stores users.
+- **What I changed:** saved newly registered accounts in `expo-secure-store` (`src/features/auth/localAccounts.ts`), updated `signIn` to check local accounts before falling back to DummyJSON, updated `restoreSession` to recognise `local-<id>` tokens, and added a duplicate-username check with unit tests.
+- **Trade-off accepted:** the local password is stored unhashed inside SecureStore; acceptable for an offline demo workaround, not for production.
 
-### 2. Pull-to-refresh spinner and a lint rule
-- **What the AI built:** an effect that set `isRefreshing` back to `false` when the fetch finished.
-- **Problem:** the project's ESLint rule (`react-hooks/set-state-in-effect`) rejected calling `setState` inside an effect, because it causes extra renders.
-- **What I changed:** the spinner is now derived (`isRefreshing && isFetching`), and the flag is cleared in event handlers (scrolling to load more or typing in search), so it cannot get stuck.
+### 2. Pull-to-refresh spinner and an ESLint rule
+- **What the AI built:** a `useEffect` that reset `isRefreshing` back to `false` when fetching finished.
+- **Problem:** ESLint (`react-hooks/set-state-in-effect`) flagged setting state synchronously in an effect.
+- **What I changed:** derived the spinner directly as `isRefreshing && isFetching` and cleared `isRefreshing` in event handlers (`loadMore` and search input changes) so it cannot get stuck.
 
-### 3. Page number and a new search
-- **What the plan suggested:** `useState(1)` for the page, reset to 1 inside an effect when the query changes.
-- **Problem:** for one render after the search text changes, the new query would be combined with the old page (for example page 3), which sends a wrong request.
-- **What I changed:** the page is stored together with the query it belongs to, and the page is 1 whenever the stored query differs from the current one.
+### 3. Page number mismatch on a new search
+- **What the plan suggested:** `useState(1)` for the page, reset inside an effect when `query` changed.
+- **Problem:** for one render after a new query, the new search text paired with the previous page number (e.g. page 3), triggering an incorrect API request.
+- **What I changed:** stored `{ query, page }` together so the effective page immediately evaluates to `1` whenever `query` changes.
 
-### 4. Missing dependency found by a test
-- **Problem:** my first component test failed with `Cannot find module 'expo-asset'`. `expo-font` (used by the Feather icons) needs `expo-asset`, which was not installed, so the app would have failed to bundle too.
-- **What I changed:** installed `expo-asset` and `expo-font` with `npx expo install`.
+### 4. Infinite scroll stutter and intra-page deduplication
+- **What the AI built:** removed `getItemLayout` after adding the editorial `ListHeaderComponent`, enabled `removeClippedSubviews` on `FlatList`, and only checked `incoming` against `existing` inside `mergeUniqueBooks`.
+- **Problem:** scrolling felt delayed and choppy because `VirtualizedList` dynamically measured each row and clipped views on Android, rapid bottom hits could stall pagination while a page was in flight, and duplicate work IDs appearing inside a single Open Library page were not filtered out.
+- **What I changed:** updated `mergeUniqueBooks` to add each accepted ID to `seen` (and deduplicated page 1 in `booksApi.ts`), restored `getItemLayout` for single-column rows, removed `removeClippedSubviews`, prefetched cover thumbnails via `Image.prefetch`, memoised `FlatList` header/footer/callbacks, and added ref guards (`lastRequestedPageRef` and `pendingLoadMoreRef`) so scrolling smoothly continues across pages.
 
-### 5. Cover placeholder
-- **What the plan said:** return a placeholder when a book has no cover.
-- **What I changed:** `getCoverUrl` returns `null` and the card shows a Feather `book` icon instead. A remote placeholder image fails offline, and the assignment accepts an icon.
+### 5. Flat ESLint failure on `jest.setup.js` and RNTL v14 async `fireEvent`
+- **Problem:** running `npx eslint .` failed on `jest.setup.js` (`'jest' is not defined`), and an initial `ProfileScreen` Dark Mode component test asserted the `Switch` prop synchronously before React Native Testing Library v14 flushed `fireEvent`.
+- **What I changed:** declared `/* global jest */` in `jest.setup.js` so `npx eslint .` passes with 0 errors and 0 warnings, and awaited `fireEvent` in `ProfileScreen.test.tsx`.
 
-### 6. A regex that lost its backslashes
-- **Problem:** when the AI wrote the year-extraction regex in `detailsToSummary`, the `\b` word boundaries were lost, and my unit test caught it (1 failing test).
-- **What I changed:** fixed the regex and kept the test.
+### 6. Missing `expo-asset` dependency and regex escaping
+- **Problem:** component tests failed with `Cannot find module 'expo-asset'` (required by `expo-font` / Feather icons), and an early regex in `detailsToSummary` dropped `\b` word boundaries.
+- **What I changed:** installed `expo-asset` and `expo-font` via `npx expo install`, and fixed the regex with unit test coverage.
 
 ## Verification
 
-I read and understand the code I submit: the RTK Query `serializeQueryArgs`/`merge`/`forceRefetch` pagination, the thunks and listener middleware, the SecureStore vs AsyncStorage split, and the navigation setup. I explain these in the README and in the demo video.
+I have reviewed and verified all submitted code, including the RTK Query `serializeQueryArgs`/`merge`/`forceRefetch` infinite scroll pipeline, SecureStore vs AsyncStorage storage separation, Redux slices/thunks/listener middleware, theme switching, typed navigation, and the 52 automated tests.
