@@ -14,6 +14,7 @@ export interface SearchResult {
   books: BookSummary[];
   numFound: number;
   page: number;
+  hasMore: boolean;
 }
 
 export interface SearchBooksArgs {
