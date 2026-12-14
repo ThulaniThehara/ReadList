@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="342" height="216" viewBox="0 0 342 216" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Orbit rings">
+<path id="Vector" d="M171 196C219.049 196 258 157.049 258 109C258 60.9512 219.049 22 171 22C122.951 22 84 60.9512 84 109C84 157.049 122.951 196 171 196Z" fill="#34244F"/>
+<path id="Vector_2" d="M274 109C274 165.885 227.885 212 171 212C114.115 212 68 165.885 68 109C68 52.1147 114.115 6 171 6C227.885 6 274 52.1147 274 109Z" stroke="#625181"/>
+<g id="Vector_3">
+<path d="M67 58V72ZM60 65H74ZM277 146V158ZM271 152H283Z" fill="black"/>
+<path d="M67 58V72M60 65H74M277 146V158M271 152H283" stroke-linecap="round" stroke="#C7B4FF"/>
+</g>
+</g>
+</svg>

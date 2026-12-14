@@ -2,6 +2,7 @@ import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
 import { theme } from '../../theme/theme';
+import { useTheme } from '../../theme/useTheme';
 
 interface ButtonProps {
   title: string;
@@ -11,7 +12,7 @@ interface ButtonProps {
   variant?: 'primary' | 'secondary';
 }
 
-// Themed button with a touch target of at least 48dp and a built-in loading state.
+// Themed action button matching Figma "Action button" (52dp height, >= 48dp touch target).
 export const Button: React.FC<ButtonProps> = ({
   title,
   onPress,
@@ -19,6 +20,7 @@ export const Button: React.FC<ButtonProps> = ({
   disabled = false,
   variant = 'primary',
 }) => {
+  const { colors } = useTheme();
   const isPrimary = variant === 'primary';
   const inactive = disabled || loading;
 
@@ -30,14 +32,33 @@ export const Button: React.FC<ButtonProps> = ({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        isPrimary ? styles.primary : styles.secondary,
-        (pressed || inactive) && styles.dimmed,
+        disabled
+          ? { backgroundColor: colors.disabledBg }
+          : isPrimary
+            ? { backgroundColor: colors.primary }
+            : { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+        pressed && !inactive && styles.pressed,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={isPrimary ? theme.colors.background : theme.colors.primary} />
+        <ActivityIndicator
+          color={disabled ? colors.disabledText : isPrimary ? colors.onPrimary : colors.primaryDark}
+        />
       ) : (
-        <Text style={[styles.label, !isPrimary && styles.secondaryLabel]}>{title}</Text>
+        <Text
+          style={[
+            styles.label,
+            {
+              color: disabled
+                ? colors.disabledText
+                : isPrimary
+                  ? colors.onPrimary
+                  : colors.text,
+            },
+          ]}
+        >
+          {title}
+        </Text>
       )}
     </Pressable>
   );
@@ -45,19 +66,14 @@ export const Button: React.FC<ButtonProps> = ({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: theme.touchTarget,
-    borderRadius: theme.radius.md,
+    minHeight: theme.sizes.buttonHeight,
+    borderRadius: theme.radius.button,
     paddingHorizontal: theme.spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primary: { backgroundColor: theme.colors.primary },
-  secondary: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: theme.colors.primary,
+  pressed: { opacity: 0.85 },
+  label: {
+    ...theme.typography.subtitle,
   },
-  dimmed: { opacity: 0.6 },
-  label: { ...theme.typography.body, fontWeight: '600', color: theme.colors.background },
-  secondaryLabel: { color: theme.colors.primary },
 });

@@ -21,17 +21,32 @@ export const booksApi = createApi({
     searchBooks: builder.query<SearchResult, SearchBooksArgs>({
       query: ({ q, page }) =>
         `/search.json?q=${encodeURIComponent(q)}&page=${page}&limit=${PAGE_SIZE}&fields=${SEARCH_FIELDS}`,
-      transformResponse: (response: RawSearchResponse, _meta, { page }) => ({
-        books: response.docs.map(mapSearchDoc),
-        numFound: response.numFound,
-        page,
-      }),
+      transformResponse: (response: RawSearchResponse, _meta, { page }) => {
+        // Deduplicate every page (including page 1) in case Open Library repeats a work key.
+        const books = mergeUniqueBooks([], response.docs.map(mapSearchDoc));
+        return {
+          books,
+          numFound: response.numFound,
+          page,
+          hasMore: response.docs.length > 0 && books.length < response.numFound,
+        };
+      },
       // The page number is left out of the cache key, so all pages share one entry.
       serializeQueryArgs: ({ queryArgs }) => queryArgs.q,
       merge: (cache, incoming, { arg }) => {
-        // Page 1 (first load, pull-to-refresh, new search) replaces the list.
-        if (arg.page === 1) return incoming;
-        return { ...incoming, books: mergeUniqueBooks(cache.books, incoming.books) };
+        // Page 1 (first load, pull-to-refresh, new search) replaces the list cleanly.
+        if (arg.page === 1) {
+          return {
+            ...incoming,
+            books: mergeUniqueBooks([], incoming.books),
+          };
+        }
+        const books = mergeUniqueBooks(cache.books, incoming.books);
+        return {
+          ...incoming,
+          books,
+          hasMore: incoming.hasMore && books.length < incoming.numFound,
+        };
       },
       // Because the key ignores the page, ask RTK Query to fetch whenever the page changes.
       forceRefetch: ({ currentArg, previousArg }) => currentArg?.page !== previousArg?.page,

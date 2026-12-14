@@ -4,22 +4,28 @@ import { Controller, type Control, type FieldValues, type Path } from 'react-hoo
 import { Pressable, StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
 
 import { theme } from '../../../theme/theme';
+import { useTheme } from '../../../theme/useTheme';
 
 interface FormInputProps<T extends FieldValues> extends Omit<TextInputProps, 'value'> {
   control: Control<T>;
   name: Path<T>;
   label: string;
+  icon?: keyof typeof Feather.glyphMap;
+  hasExternalError?: boolean;
 }
 
-// Reusable labelled input wired to React Hook Form via Controller, with inline error text.
-// Password fields (secureTextEntry) get an eye button to show or hide the text.
+// Labelled form field matching Figma "02 / FORM FIELD": leading Feather icon, 50dp input surface,
+// optional password visibility toggle, and error border + inline message.
 export function FormInput<T extends FieldValues>({
   control,
   name,
   label,
+  icon,
+  hasExternalError = false,
   secureTextEntry,
   ...inputProps
 }: FormInputProps<T>) {
+  const { colors } = useTheme();
   const [hidden, setHidden] = useState(true);
   const isPassword = Boolean(secureTextEntry);
 
@@ -27,38 +33,57 @@ export function FormInput<T extends FieldValues>({
     <Controller
       control={control}
       name={name}
-      render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
-        <View style={styles.wrapper}>
-          <Text style={styles.label}>{label}</Text>
-          <View>
-            <TextInput
-              {...inputProps}
-              accessibilityLabel={label}
-              value={value}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              secureTextEntry={isPassword && hidden}
-              placeholderTextColor={theme.colors.textMuted}
-              style={[styles.input, isPassword && styles.inputWithIcon, error && styles.inputError]}
-            />
-            {isPassword ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
-                onPress={() => setHidden((current) => !current)}
-                style={styles.eye}
-              >
+      render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => {
+        const isInvalid = Boolean(error) || hasExternalError;
+        return (
+          <View style={styles.wrapper}>
+            <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
+            <View
+              style={[
+                styles.surface,
+                {
+                  backgroundColor: colors.card,
+                  borderColor: isInvalid ? colors.error : colors.border,
+                },
+              ]}
+            >
+              {icon ? (
                 <Feather
-                  name={hidden ? 'eye' : 'eye-off'}
-                  size={20}
-                  color={theme.colors.textMuted}
+                  name={icon}
+                  size={theme.sizes.icon.sm}
+                  color={isInvalid ? colors.error : colors.textMuted}
+                  style={styles.leadingIcon}
                 />
-              </Pressable>
-            ) : null}
+              ) : null}
+              <TextInput
+                {...inputProps}
+                accessibilityLabel={label}
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                secureTextEntry={isPassword && hidden}
+                placeholderTextColor={colors.textMuted}
+                style={[styles.input, { color: colors.text }, isPassword && styles.inputWithEye]}
+              />
+              {isPassword ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
+                  onPress={() => setHidden((current) => !current)}
+                  style={styles.eye}
+                >
+                  <Feather
+                    name={hidden ? 'eye' : 'eye-off'}
+                    size={theme.sizes.icon.sm}
+                    color={colors.textMuted}
+                  />
+                </Pressable>
+              ) : null}
+            </View>
+            {error ? <Text style={[styles.error, { color: colors.error }]}>{error.message}</Text> : null}
           </View>
-          {error ? <Text style={styles.error}>{error.message}</Text> : null}
-        </View>
-      )}
+        );
+      }}
     />
   );
 }
@@ -66,34 +91,37 @@ export function FormInput<T extends FieldValues>({
 const styles = StyleSheet.create({
   wrapper: { marginBottom: theme.spacing.md },
   label: {
-    ...theme.typography.caption,
-    color: theme.colors.textMuted,
-    marginBottom: theme.spacing.xs,
+    ...theme.typography.label,
+    marginBottom: 6,
+  },
+  surface: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: theme.sizes.inputHeight,
+    borderWidth: 1,
+    borderRadius: theme.radius.md,
+    paddingLeft: 14,
+  },
+  leadingIcon: {
+    marginRight: 11,
   },
   input: {
+    flex: 1,
     minHeight: theme.touchTarget,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radius.md,
-    paddingHorizontal: theme.spacing.md,
-    ...theme.typography.body,
-    color: theme.colors.text,
-    backgroundColor: theme.colors.surface,
+    paddingRight: theme.spacing.md,
+    ...theme.typography.bodySm,
   },
-  inputWithIcon: { paddingRight: theme.touchTarget },
-  inputError: { borderColor: theme.colors.error },
+  inputWithEye: {
+    paddingRight: 0,
+  },
   eye: {
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    bottom: 0,
     width: theme.touchTarget,
+    height: theme.touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
   },
   error: {
     ...theme.typography.caption,
-    color: theme.colors.error,
-    marginTop: theme.spacing.xs,
+    marginTop: 6,
   },
 });

@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
+import { booksApi } from '../books/api/booksApi';
 import { getErrorMessage } from '../../shared/utils/getErrorMessage';
 import { authApi } from './api/authApi';
 import {
@@ -82,11 +83,13 @@ export const signIn = createAsyncThunk<void, LoginFormValues, { rejectValue: str
   },
 );
 
-// Logout clears the secure token and the Redux session.
+// Logout: clear the secure token, drop the cached book lists, then clear the Redux session.
+// The root navigator then switches to the Auth flow by itself because the token is gone.
 export const endSession = createAsyncThunk<void, void>(
   'auth/endSession',
   async (_, { dispatch }) => {
     await clearToken();
+    dispatch(booksApi.util.resetApiState());
     dispatch(logout());
   },
 );

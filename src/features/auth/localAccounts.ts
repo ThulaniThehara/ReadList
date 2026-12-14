@@ -1,8 +1,10 @@
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 // DummyJSON does not store users created with /users/add, so accounts registered in the app
 // are kept on the device (in SecureStore, i.e. Keychain/Keystore) and checked at login.
 const ACCOUNTS_KEY = 'readlist_local_accounts';
+let webMemoryAccounts: LocalAccount[] = [];
 
 export const LOCAL_TOKEN_PREFIX = 'local-';
 
@@ -15,6 +17,7 @@ export interface LocalAccount {
 }
 
 const loadAccounts = async (): Promise<LocalAccount[]> => {
+  if (Platform.OS === 'web') return webMemoryAccounts;
   const raw = await SecureStore.getItemAsync(ACCOUNTS_KEY);
   if (!raw) return [];
   try {
@@ -34,7 +37,12 @@ export const registerLocalAccount = async (
     throw new Error('Username is already taken');
   }
   const account: LocalAccount = { ...data, id: Date.now() };
-  await SecureStore.setItemAsync(ACCOUNTS_KEY, JSON.stringify([...accounts, account]));
+  const updated = [...accounts, account];
+  if (Platform.OS === 'web') {
+    webMemoryAccounts = updated;
+  } else {
+    await SecureStore.setItemAsync(ACCOUNTS_KEY, JSON.stringify(updated));
+  }
   return account;
 };
 
